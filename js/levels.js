@@ -849,7 +849,8 @@ const LevelData = [
     spots: [
       // the telescope, under the dome
       { id: 'wheel', view: 'scope', hit: [20, 246, 96, 96], sayAfter: { dome: 'The dome wheel, its crank still in it. The slit is open' } },
-      { id: 'scope', view: 'scope', hit: [166, 222, 126, 164], go: 'eyepiece', goAfter: 'focus', sayAfter: { dome: 'The telescope points at the open slit. Its focus knob is missing' } },
+      { id: 'scope', view: 'scope', hit: [166, 222, 126, 164], go: 'eyepiece', goAfter: 'dome', say: 'A brass telescope, aimed at the shut dome' },
+      { id: 'blur', view: 'eyepiece', hit: [40, 180, 280, 280], hideAfter: 'focus', say: 'All a blur. The focus knob is missing' },
       { id: 'stool', view: 'scope', hit: [40, 420, 92, 90], say: 'An observer\u2019s stool, worn smooth' },
       { id: 'logbook', view: 'scope', hit: [236, 430, 104, 70], say: 'A logbook: CLOUDY. CLOUDY. CLEAR AT LAST' },
       // the desk
