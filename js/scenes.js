@@ -2102,6 +2102,8 @@ const Scenes = (() => {
       s += R(0, 300, W, 8, '#3a3e44') + R(0, 352, W, 12, '#4a4e56') + R(0, 363, W, 3, '#0008') + R(12, 366, 336, 134, '#2a2622') + [92, 180, 268].map(x => Ln(x, 372, x, 494, '#000', 1.6, 'stroke-opacity=".5"')).join('');
       const tr1 = done(st, 'develop') ? '#c8b478' : done(st, 'pour') ? '#b89a58' : '';
       s += drTray(30, 312, 104, 'DEV', tr1) + drTray(142, 312, 90, 'STOP', '#a8b4b8') + drTray(238, 312, 94, 'FIX', '#a8b4b8');
+      // poured: a dark pool to the brim with light glancing off it; dry, the bare pale plastic
+      if (done(st, 'pour')) s += P('M40 316h84l4 24H36z', '#2a1a0c', 'opacity=".85"') + P('M48 321c12-2 24 2 36 0M56 330c10-2 22 2 34 0', 'none', 'stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"') + E(100, 324, 12, 2, '#fff', 'opacity=".55"');
       if (done(st, 'develop')) s += P('M52 318h60l3 20H49z', '#f4f0e6', 'opacity=".9"');
       return s + drRed(st) + vignette();
     },
