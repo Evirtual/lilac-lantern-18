@@ -327,9 +327,11 @@ body:has(#cel:not([hidden])) .chips{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.tuneNum{display:inline}}
 /* the music box, escaped: the figure rises out of the box, then turns to and fro (reduced motion: it just stands there) */
 .mbFig{animation:mbRise 1.5s cubic-bezier(.2,.7,.3,1) .4s both}
-.mbTurn{transform-box:fill-box;transform-origin:50% 50%;animation:mbTurn 2.4s ease-in-out 2s infinite}
+.mbArm{transform-box:view-box;transform-origin:0 0;animation:mbArm 2.4s ease-in-out 2s infinite}
+.mbLamp{animation:mbLamp 2.4s ease-in-out 2s infinite}
 @keyframes mbRise{from{transform:translateY(64px);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
-@keyframes mbTurn{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes mbArm{0%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(0)}50%{transform:scaleX(-1)}}
+@keyframes mbLamp{0%,100%{transform:none}25%,75%{transform:translateX(-18px)}50%{transform:translateX(-36px)}}
 /* the darkroom: the photo comes up slowly in the tray (reduced motion: it is just there) */
 .develop{animation:develop 3.2s ease-in .4s 1 both}
 @keyframes develop{from{opacity:0}to{opacity:1}}

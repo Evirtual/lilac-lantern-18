@@ -1986,14 +1986,17 @@ const Scenes = (() => {
     return s + glow(-60, 300, 420, 'Candle', .9) + vignette(1.1);
   }
   // escaped: the lid stands open, its velvet face to you, and the little lantern carrier rises out of the box and turns to the tune.
-  // The figure is its own layer and moves only by transform and opacity (css .mbFig, .mbTurn); with reduced motion it just stands there
+  // The figure is its own layer and moves only by transform and opacity (css .mbFig, .mbArm, .mbLamp); with reduced motion it just stands there
   const mbOpen = () => P('M66 150L84 34h192l18 116z', 'url(#gWood)', 'filter="url(#fWood)"') + P('M76 144L91 44h178l15 100z', 'url(#gVelvet)', 'filter="url(#fCloth)"') + P('M76 144L91 44h178l15 100z', '#000', 'opacity=".2"')
     + P('M66 150L84 34h192l18 116', 'none', 'stroke="url(#gGold)" stroke-width="3"') + P('M66 150h228l16 76H50z', '#140a06') + P('M78 158h204l11 60H67z', 'url(#gVelvet)', 'filter="url(#fCloth)"') + P('M78 158h204l11 60H67z', '#000', 'opacity=".45"')
     + '<clipPath id="mbAbove"><path d="M0 0H360V221H0z"/></clipPath><g clip-path="url(#mbAbove)"><g transform="translate(252 262) scale(1.35) translate(-180 -196)"><g class="mbFig">'
-    + R(177, 150, 6, 60, 'url(#gBrassBody)') + E(180, 150, 18, 5, 'url(#gGold)') + '<g class="mbTurn">'
+    + R(177, 150, 6, 60, 'url(#gBrassBody)') + E(180, 150, 18, 5, 'url(#gGold)')
+    // the cloaked figure is round, so it looks the same from every side: it stays put over the stand's middle (x 180) while its raised
+    // arm swings round that upright line (scaleX about it) and the lantern travels with the arm's hand, right to left and back
     + P('M168 148l6-34h12l6 34z', '#9a7ac8') + P('M174 114h12l-2 10h-8z', '#7a5aa8') + P('M171 148l5-30', 'none', 'stroke="#fff" stroke-opacity=".25" stroke-width="2"') + C(180, 106, 7, '#f0d8c0') + P('M172 104c2-8 14-8 16 0l-2-1c-3-4-9-4-12 0z', '#5a3a2a')
-    + P('M186 118l12-14', 'none', 'stroke="#9a7ac8" stroke-width="4" stroke-linecap="round"') + Ln(198, 104, 198, 98, '#3a2a10', 1.2) + R(194, 98, 8, 11, '#ffd27a', 'rx="2"') + R(194, 98, 8, 11, 'none', 'rx="2" stroke="#6a4a10" stroke-width="1.4"') + glow(198, 104, 24, 'Warm', .9)
-    + '</g></g></g></g>' + R(50, 222, 260, 6, 'url(#gGold)');
+    + '<g transform="translate(180 0)"><g class="mbArm"><g transform="translate(-180 0)">' + P('M186 118l12-14', 'none', 'stroke="#9a7ac8" stroke-width="4" stroke-linecap="round"') + '</g></g></g>'
+    + '<g class="mbLamp">' + Ln(198, 104, 198, 98, '#3a2a10', 1.2) + R(194, 98, 8, 11, '#ffd27a', 'rx="2"') + R(194, 98, 8, 11, 'none', 'rx="2" stroke="#6a4a10" stroke-width="1.4"') + glow(198, 104, 24, 'Warm', .9) + '</g>'
+    + '</g></g></g>' + R(50, 222, 260, 6, 'url(#gGold)');
 
   // the works seen through the glass: a pinned brass cylinder over a steel comb of five numbered teeth.
   // [x0, y0, w]: where the window is and how wide; k: how big. Once wound, the teeth light one after another in the tune's order
