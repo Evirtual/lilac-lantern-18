@@ -1903,7 +1903,8 @@ const Scenes = (() => {
     },
     chart() {
       let s = R(0, 0, W, H, 'url(#gWallObs)') + R(0, 0, W, H, '#000', 'filter="url(#fGrain)"');
-      s += shadow(184, 540, 150, 10, .5) + obsChart() + [[34, 122], [326, 122], [34, 522], [326, 522]].map(([x, y]) => C(x, y, 4, '#b8302a') + C(x - 1, y - 1, 1.4, '#fff', 'opacity=".6"')).join('');
+      // a little smaller than the wall, hung from its top edge, so the view's name line under it leaves THE CRESCENT clear when the phone is sideways
+      s += '<g transform="translate(180 112) scale(.92) translate(-180 -112)">' + shadow(184, 540, 150, 10, .5) + obsChart() + [[34, 122], [326, 122], [34, 522], [326, 522]].map(([x, y]) => C(x, y, 4, '#b8302a') + C(x - 1, y - 1, 1.4, '#fff', 'opacity=".6"')).join('') + '</g>';
       return s + glow(320, 80, 420, 'Warm', .45) + vignette(.85);
     },
     case(st) {

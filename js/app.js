@@ -9,6 +9,9 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let fast = false;
 const still = () => fast || reduced.matches;
 const wait = ms => (fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms)));
+// waits, or less if the player taps or presses a key first
+const waitOrTap = ms => fast ? Promise.resolve() : new Promise(r => { const done = () => { clearTimeout(t); removeEventListener('pointerdown', done, true); removeEventListener('keydown', done, true); r(); };
+  const t = setTimeout(done, ms); addEventListener('pointerdown', done, true); addEventListener('keydown', done, true); });
 $('defsIn').innerHTML = Art.DEFS;
 
 // ---------- saved state ----------
@@ -92,7 +95,7 @@ const SND = {
   tick: () => tone([1200], { dur: .03, vol: .04, type: 'square' }),
   fold: () => tone([300], { dur: .18, vol: .06, noise: true }),
   // the music box: its five teeth, low to high, played in the tune's order twice, as the teeth light (the same times as .pluck in the picture)
-  tune: notes => { for (const delay of [.8, 5.8]) tone(notes.map(n => [523, 587, 659, 784, 880][n - 1]), { dur: .7, vol: .09, type: 'triangle', gap: .8, delay }); },
+  tune: (notes, starts = [.8, 5.8], gap = .8) => { for (const delay of starts) tone(notes.map(n => [523, 587, 659, 784, 880][n - 1]), { dur: .7, vol: .09, type: 'triangle', gap, delay }); },
 };
 const SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
 const SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M15.5 8.5l6.5 7M22 8.5l-6.5 7" stroke-width="2.8"/></svg>';
@@ -615,6 +618,9 @@ async function tapSpot(id) {
         await wait(300);
       }
       if (r.text) cap(r.text);   // "Cool night air. You're out": said once the way stands open
+      // the music box: the lid is up and its figure rises and turns once to the tune before the celebration comes over it (a tap
+      // skips it; with reduced motion a short pause). The clock stopped as the key turned (run.escaped), so the time is not longer
+      if (L.tune && !fast) { SND.tune(L.tune, [.3], .45); await waitOrTap(still() ? 700 : 2700); }
       busy = false; escaped(); break;
     }
     case 'wrong': SND.wrong(); shake(); cap(r.text); break;
