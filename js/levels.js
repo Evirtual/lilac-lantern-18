@@ -950,6 +950,70 @@ const LevelData = [
         hints: ['The key is shaped like its keyhole.', 'The keyhole on the front, under the glass.', 'Hold the note key and tap the keyhole on the front.'] },
     ],
   },
+  // ================================================================== LIGHTS OUT 5
+  {
+    id: 'darkroom', type: 'dark', n: 5, name: 'The Darkroom',
+    intro: 'A photographer\u2019s darkroom, black as ink. Use the torch',
+    walls: ['sink', 'bench', 'door'],
+    views: {
+      sink: { name: 'The sink' }, bench: { name: 'The enlarger' }, door: { name: 'The door' },
+      cabinet: { up: 'sink', name: 'The chemicals cabinet' }, tray: { up: 'sink', name: 'The first tray' }, note: { up: 'door', name: 'The note' },
+    },
+    start: { items: ['lit'] },
+    // pitch dark until the red safelight is in; then every wall glows a dim red and the torch is not needed
+    dark(run) { return !run.done.bulb; },
+    light: { lit: 100 },
+    thumbBeam: [200, 300, 110],
+    // the note by the door: pale numbers under bright scribble, readable once the room is red
+    code: '4619',
+    items: {
+      lit: { name: 'Pocket torch' }, redBulb: { name: 'Red bulb' }, developer: { name: 'Developer' }, print: { name: 'Photo paper' }, darkKey: { name: 'Door key' },
+    },
+    spots: [
+      // the sink: the chemicals cabinet over it, three trays along the counter
+      { id: 'cabSpot', view: 'sink', hit: [196, 124, 136, 150], go: 'cabinet', hideAfter: 'cabinet' },
+      { id: 'devSpot', view: 'sink', hit: [204, 138, 56, 74], showAfter: 'cabinet', glint: [230, 178] },
+      { id: 'bottles', view: 'sink', hit: [262, 138, 64, 74], showAfter: 'cabinet', say: 'STOP and FIX. The trays have those already' },
+      { id: 'tray', view: 'sink', hit: [28, 306, 108, 64], go: 'tray', goAfter: 'develop', sayAfter: { pour: 'The first tray, full of developer' } },
+      { id: 'tray2', view: 'sink', hit: [140, 306, 92, 64], say: 'The second tray. It says STOP' },
+      { id: 'tray3', view: 'sink', hit: [236, 306, 96, 64], say: 'The third tray. It says FIX' },
+      { id: 'line', view: 'sink', hit: [24, 130, 160, 84], say: 'A drying line with pegs. No pictures on it yet' },
+      // the enlarger bench
+      { id: 'bulbSpot', view: 'bench', hit: [28, 180, 96, 74], glint: [76, 216] },
+      { id: 'enlarger', view: 'bench', hit: [150, 130, 100, 210], say: 'The enlarger: a lamp on a column, its lens pointing down' },
+      { id: 'printSpot', view: 'bench', hit: [136, 360, 104, 52], glint: [188, 386] },
+      { id: 'timer', view: 'bench', hit: [262, 196, 74, 74], say: 'A darkroom timer, stopped at zero' },
+      // the door
+      { id: 'noteSpot', view: 'door', hit: [24, 214, 82, 104], go: 'note' },
+      { id: 'socket', view: 'door', hit: [258, 122, 70, 70], sayAfter: { bulb: 'The red safelight, glowing' } },
+      { id: 'frameSpot', view: 'door', hit: [226, 96, 58, 52] },
+      { id: 'keyhole', view: 'door', hit: [156, 318, 48, 60] },
+      // the note, close
+      { id: 'noteWords', view: 'note', hit: [40, 200, 280, 260], say: 'A note under bright scribble', sayAfter: { bulb: 'In the red light the scribble is gone: 4 6 1 9' } },
+    ],
+    steps: [
+      { id: 'redBulb', kind: 'take', spot: 'bulbSpot', item: 'redBulb', say: 'A red bulb, in a box marked SAFELIGHT',
+        hints: ['Darkrooms have a light that is safe for photos.', 'A box on the shelf over the enlarger bench.', 'Take the red bulb from the shelf.'] },
+      { id: 'bulb', kind: 'use', act: 'turn', spot: 'socket', item: 'redBulb', say: 'You screw it in. The room glows a soft red', locked: 'An empty lamp socket by the door',
+        hints: ['The red bulb needs a lamp.', 'The empty socket on the wall by the door.', 'Hold the red bulb and tap the socket by the door.'] },
+      { id: 'cabinet', kind: 'solve', view: 'cabinet', needs: ['bulb'], say: 'The cabinet clicks open',
+        pz: { type: 'keypad', answer: '4619' },
+        hints: ['The cabinet wants four numbers.', 'The note by the door. Read it in the red light.', 'Under red light the note says 4619.'] },
+      { id: 'developer', kind: 'take', spot: 'devSpot', item: 'developer', needs: ['cabinet'], say: 'A brown bottle: DEVELOPER',
+        hints: ['The cabinet is open.', 'In the chemicals cabinet.', 'Take the bottle marked DEVELOPER.'] },
+      { id: 'pour', kind: 'use', act: 'pour', spot: 'tray', item: 'developer', say: 'You pour the developer into the first tray', locked: 'The first tray, dry. It says DEV',
+        hints: ['A tray is dry.', 'The first tray, marked DEV.', 'Hold the developer and tap the first tray.'] },
+      { id: 'print', kind: 'take', spot: 'printSpot', item: 'print', say: 'A sheet of photo paper, left under the enlarger',
+        hints: ['Someone was making a photo.', 'Under the enlarger\u2019s lens.', 'Take the sheet of photo paper.'] },
+      { id: 'develop', kind: 'use', act: 'place', spot: 'tray', item: 'print', needs: ['pour'], show: 'tray', say: 'A picture comes up: this door, a key on its frame',
+        hints: ['The paper holds a picture you can\u2019t see yet.', 'The first tray, full of developer.', 'Hold the photo paper and tap the first tray.'] },
+      { id: 'darkKey', kind: 'take', spot: 'frameSpot', item: 'darkKey', needs: ['develop'], say: 'You feel along the top of the frame. A key',
+        locked: 'The top of the door frame, too high to see onto',
+        hints: ['The photo shows where the key is.', 'The top of the door frame, at the right.', 'Tap the top of the door frame, right-hand end.'] },
+      { id: 'out', kind: 'use', spot: 'keyhole', item: 'darkKey', escape: true, locked: 'Locked. A plain keyhole',
+        hints: ['You have the door key.', 'The keyhole in the door.', 'Hold the door key and tap the keyhole.'] },
+    ],
+  },
 ];
 if (typeof module !== 'undefined') module.exports = LevelData;
 globalThis.LevelData = LevelData;

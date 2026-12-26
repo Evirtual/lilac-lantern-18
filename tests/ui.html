@@ -20,7 +20,7 @@ Your saved game is put back when the run ends. Serve the folder (<code>npm run s
 <iframe id="stage" title="app under test"></iframe>
 <script>
 const KEY = 'lilacLantern18';
-const LEVEL_IDS = ['inn', 'moonbox', 'lampshop', 'train', 'compass', 'theatre', 'attic', 'hive', 'post', 'clocks', 'starbox', 'lighthouse', 'observatory', 'musicbox'];   // every built level; the engine tests check this list is complete
+const LEVEL_IDS = ['inn', 'moonbox', 'lampshop', 'train', 'compass', 'theatre', 'attic', 'hive', 'post', 'clocks', 'starbox', 'lighthouse', 'observatory', 'musicbox', 'darkroom'];   // every built level; the engine tests check this list is complete
 const backup = localStorage.getItem(KEY);
 const restore = () => backup == null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, backup);
 addEventListener('pagehide', restore);   // leaving mid-run must not leave a test game behind
@@ -736,10 +736,10 @@ function checkCard(sel, label) {
     for (const L of E().levelsOf('rooms')) S().esc[L.id] = 1;
     S().esc.moonbox = 0; delete S().esc.moonbox; S().hints = { inn: 1 };
     await menu('play');
-    eq(qa('#nextRows .srow')[0].textContent, 'RoomsAll 4 escapedDone', 'a kind with every level escaped says so');
-    eq(tileText('playTiles')[0], '4/4 Rooms', 'every room escaped');
+    eq(qa('#nextRows .srow')[0].textContent, `RoomsAll ${E().levelsOf('rooms').length} escapedDone`, 'a kind with every level escaped says so');
+    eq(tileText('playTiles')[0], `${E().levelsOf('rooms').length}/${E().levelsOf('rooms').length} Rooms`, 'every room escaped');
     eq(txt('goOn'), 'Play The Moon Box', 'with every room escaped, Play the next kind\u2019s first level, not yet started');
-    await menu('stats'); eq(tileText('allTiles').slice(1).join(' | '), '4 escapes in all | 1 hint opened', 'one of a thing reads as one');
+    await menu('stats'); eq(tileText('allTiles').slice(1).join(' | '), `${E().levelsOf('rooms').length} escapes in all | 1 hint opened`, 'one of a thing reads as one');
     await menu('rules');
     const li = qa('#tab-rules .rl li');
     ok(li.length >= 10 && li.every(l => l.firstElementChild?.tagName === 'B' && l.firstChild === l.firstElementChild), 'every rule starts with its own label (' + li.length + ')');

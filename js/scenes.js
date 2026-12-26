@@ -2054,7 +2054,114 @@ const Scenes = (() => {
     },
   };
 
-  const ALL = { inn, moonbox: box, lampshop: shop, train, compass: chest, theatre, attic, hive, post, clocks, starbox, lighthouse, observatory, musicbox };
+  // ------------------------------------------------------------------ THE DARKROOM
+  // black walls, three trays, an enlarger. Pitch dark till the red safelight is in; then the whole room is seen in its red light:
+  // the picture is drawn as in white light and the red light multiplies over it, so bright red ink vanishes into the paper
+  const drRoom = () => room({ wall: 'url(#gDarkWall)', paper: '', floorY: 500, beams: false }) + R(0, 0, W, H, '#000', 'opacity=".12" filter="url(#fGrain)"');
+  // a safelight is pure red: only the red in each colour comes back, so paper and anything full red (the scribble) look alike
+  const drRed = st => done(st, 'bulb') ? R(0, 0, W, H, '#ff0000', 'style="mix-blend-mode:multiply" pointer-events="none"') + R(0, 0, W, H, '#000', 'opacity=".22" pointer-events="none"') + glow(292, 156, 300, 'Red', .3) : '';
+  // the note's four pale numbers, and the bright scribble over them that only white light shows
+  // (the highlighter is see-through: in white light its bright zigzags drown the pencil; in red light they are as pale as the paper and
+  // the pencil stands out dark, so then the numbers are drawn over it)
+  function drNote(code, x, y, k, red) {
+    // the numbers in blue pencil, which has no red in it: dark under a red light
+    const nums = T(x, y, 58 * k, '#2f6fc0', code.split('').join(' '), 'font-family="Georgia,serif" font-weight="700" letter-spacing="' + f(4 * k) + '"');
+    let s = red ? '' : nums;
+    // over them, close zigzags in warm highlighter: full of red, so under red light the same as the paper, and gone
+    const cols = ['#ff9f6a', '#ff8fb0', '#ffd25a', '#ff7a5a'];
+    for (let i = 0; i < 9; i++) { const yy = y - 40 * k + i * 9 * k;
+      let d = 'M' + f(x - 124 * k) + ' ' + f(yy);
+      for (let j = 0; j < 12; j++) d += 'l' + f(10 * k) + ' ' + f((j % 2 ? 1 : -1) * 9 * k) + 'l' + f(10.6 * k) + ' ' + f((j % 2 ? -1 : 1) * 9 * k);
+      s += P(d, 'none', 'stroke="' + cols[i % 4] + '" stroke-width="' + f(7.5 * k) + '" stroke-linecap="round" stroke-linejoin="round"'); }
+    return s + (red ? nums : '');
+  }
+
+  // the photo in the tray: this door in grey, its frame, and a key lying on top of the frame at its right end
+  const drPhoto = (x, y, w, h) => R(x, y, w, h, '#d8d4cc') + R(x + w * .2, y + h * .2, w * .6, h * .76, '#5a5650') + R(x + w * .14, y + h * .14, w * .72, h * .07, '#3a3632')
+    + R(x + w * .28, y + h * .3, w * .44, h * .2, 'none', 'stroke="#46423c" stroke-width="2"') + C(x + w * .62, y + h * .62, w * .02, '#2a2622')
+    + '<g transform="translate(' + f(x + w * .74) + ' ' + f(y + h * .115) + ') rotate(-8)">' + C(-w * .05, 0, w * .025, 'none', 'stroke="#1a1816" stroke-width="2.4"') + R(-w * .025, -w * .008, w * .07, w * .016, '#1a1816') + '</g>'
+    + C(x + w * .74, y + h * .14, w * .09, 'none', 'stroke="#fff" stroke-width="2" stroke-dasharray="3 3" opacity=".7"');
+  const drTray = (x, y, w, lab, fill) => P('M' + (x + 6) + ' ' + y + 'h' + (w - 12) + 'l6 34H' + x + 'z', '#e8e4dc') + P('M' + (x + 12) + ' ' + (y + 4) + 'h' + (w - 24) + 'l4 24H' + (x + 8) + 'z', fill || '#bab6ae')
+    + R(x, y + 34, w, 8, '#c8c4bc') + T(x + w / 2, y + 38.5, 7, '#3a3632', lab, 'font-weight="700" letter-spacing="1"');
+  const drOutside = () => '<clipPath id="litDrDoor"><rect x="116" y="124" width="128" height="380"/></clipPath><g clip-path="url(#litDrDoor)">'
+    + R(116, 124, 128, 380, '#d8cfb8') + R(116, 124, 128, 380, '#000', 'filter="url(#fGrain)" opacity=".3"') + P('M116 420h128v84H116z', '#8a7050') + R(150, 170, 60, 80, '#3a3028') + R(154, 174, 52, 72, '#f4ecd8') + glow(180, 130, 160, 'Warm', .9) + '</g>'
+    + R(110, 496, 140, 10, '#5a5650') + P('M116 504H244L272 600H88z', '#ffe8a8', 'opacity=".08" style="mix-blend-mode:screen" pointer-events="none"');
+
+  const darkroom = {
+    sink(st) {
+      const open = done(st, 'cabinet');
+      let s = drRoom();
+      // a drying line with pegs, nothing on it yet
+      s += Ln(24, 140, 184, 140, '#8a8070', 1.4) + [48, 88, 128, 168].map(x => R(x - 2, 135, 4, 13, '#c8b090', 'rx="1"')).join('') + C(24, 140, 3, '#5a5650') + C(184, 140, 3, '#5a5650');
+      // the chemicals cabinet: shut, a keypad on its door; open, its shelf of brown bottles
+      s += dkHung(200, 128, 128, 142) + R(200, 128, 128, 142, 'url(#gGrey)', 'rx="4"') + R(200, 128, 128, 142, '#000', 'rx="4" filter="url(#fGrain)"');
+      if (open) s += R(206, 134, 116, 130, '#1a1c20') + R(206, 196, 116, 4, '#5a5e64') + (done(st, 'developer') ? '' : item('developer', 230, 172, .85)) + [262, 296].map((x, i) => item('developer', x, 172, .85).replace('>DEV<', i ? '>FIX<' : '>STOP<')).join('')
+        + P('M200 128l-26 8v130l26 4z', 'url(#gGrey)');
+      else s += T(244, 146, 8, '#1a1c20', 'CHEMICALS', 'font-weight="700" letter-spacing="1.5"') + R(286, 176, 30, 44, '#1a1c20', 'rx="3"') + [...Array(9)].map((_, i) => R(290 + (i % 3) * 8.4, 182 + Math.floor(i / 3) * 11, 6, 7, '#8a9098', 'rx="1"')).join('') + C(210, 200, 3, '#c0c6cc');
+      // the counter, the three trays on it, the cupboards under it
+      s += R(0, 300, W, 8, '#3a3e44') + R(0, 352, W, 12, '#4a4e56') + R(0, 363, W, 3, '#0008') + R(12, 366, 336, 134, '#2a2622') + [92, 180, 268].map(x => Ln(x, 372, x, 494, '#000', 1.6, 'stroke-opacity=".5"')).join('');
+      const tr1 = done(st, 'develop') ? '#c8b478' : done(st, 'pour') ? '#b89a58' : '';
+      s += drTray(30, 312, 104, 'DEV', tr1) + drTray(142, 312, 90, 'STOP', '#a8b4b8') + drTray(238, 312, 94, 'FIX', '#a8b4b8');
+      if (done(st, 'develop')) s += P('M52 318h60l3 20H49z', '#f4f0e6', 'opacity=".9"');
+      return s + drRed(st) + vignette();
+    },
+    cabinet(st) {
+      const open = done(st, 'cabinet');
+      let s = R(0, 0, W, H, 'url(#gDarkWall)') + R(0, 0, W, H, '#000', 'opacity=".3"');
+      s += shadow(180, 566, 150, 14, .7) + R(40, 84, 280, 476, 'url(#gGrey)', 'rx="14"') + R(40, 84, 280, 476, '#000', 'rx="14" filter="url(#fGrain)"');
+      s += R(80, 116, 200, 74, '#140a08', 'rx="10"') + T(180, 154, 40, '#ff6a4a', open ? st.L.code : typed(st.pz, 4), 'letter-spacing="2"');
+      s += pad(118, 236, { gap: 62, size: 48, face: 'url(#gSteel)', rim: '#3a3e44', ink: '#1a1e22', ok: '#2a6a2a', clear: '#8a2a1a' }) + C(180, 516, 6, open ? '#4dff88' : '#5a1a1a') + (open ? glow(180, 516, 24, 'Green', .9) : '');
+      return s + drRed(st) + vignette(.9);
+    },
+    tray(st) {
+      let s = R(0, 0, W, H, '#3a3e44') + R(0, 0, W, H, '#000', 'opacity=".3" filter="url(#fGrain)"');
+      s += shadow(180, 520, 170, 14, .6) + R(24, 150, 312, 360, '#e8e4dc', 'rx="10"') + R(40, 166, 280, 328, '#b89a58', 'rx="6"') + R(40, 166, 280, 328, '#fff', 'rx="6" opacity=".08"');
+      s += R(70, 200, 220, 260, '#f4f0e6') + '<g class="develop">' + drPhoto(70, 200, 220, 260) + '</g>' + R(70, 200, 220, 260, 'none', 'stroke="#fff" stroke-opacity=".5" stroke-width="1.5"');
+      s += [[100, 180], [260, 480], [60, 470]].map(([x, y]) => E(x, y, 24, 5, 'none', 'stroke="#fff" stroke-opacity=".15" stroke-width="1.5"')).join('') + T(180, 500, 11, '#3a3632', 'DEV', 'font-weight="700" letter-spacing="2"');
+      return s + drRed(st) + vignette(.85);
+    },
+    bench(st) {
+      let s = drRoom();
+      // the shelf, and on it the safelight's box
+      s += R(20, 254, 124, 8, 'url(#gWoodLt)') + R(20, 261, 124, 3, '#0007') + dkHung(36, 196, 80, 58, 2, .3)
+        + R(36, 196, 80, 58, done(st, 'redBulb') ? '#8a6a20' : '#d8a428', 'rx="2"') + R(36, 196, 80, 14, '#1a1408') + T(76, 203, 7, '#ffd84a', 'SAFELIGHT', 'font-weight="700" letter-spacing="1"');
+      if (!done(st, 'redBulb')) s += item('redBulb', 76, 230, .9);
+      else s += P('M36 196l12-22h56l12 22z', '#b08a24');
+      // the darkroom timer on the wall
+      s += dkHung(266, 200, 66, 66, 33) + C(299, 233, 33, '#1a1c20') + C(299, 233, 27, '#e8e4dc') + T(299, 220, 6, '#3a3632', 'TIMER', 'font-weight="700" letter-spacing="1"') + Ln(299, 233, 299, 212, '#c8302a', 2) + C(299, 233, 2.4, '#1a1c20');
+      // the enlarger: a lamp housing on an arm up its column, bellows, a lens over the easel; the paper on the easel under it
+      s += R(0, 410, W, 14, 'url(#gWoodLt)', 'filter="url(#fWood)"') + R(0, 423, W, 3, '#0008') + R(14, 426, 332, 74, '#2a2622') + Ln(180, 432, 180, 494, '#000', 1.6, 'stroke-opacity=".5"');
+      s += shadow(190, 412, 76, 5) + R(118, 396, 150, 14, '#3a3e44', 'rx="2"') + R(228, 136, 10, 262, 'url(#gSteel)') + R(196, 170, 40, 12, '#3a3e44')
+        + R(158, 150, 64, 56, '#2a2e34', 'rx="6"') + R(162, 154, 56, 10, '#4a4e56', 'rx="3"') + P('M166 206h48l-6 46h-36z', '#1a1c20') + [216, 228, 240].map(y => Ln(170, y, 210, y, '#3a3e44', 1.4)).join('')
+        + R(176, 252, 28, 20, '#3a3e44', 'rx="3"') + E(190, 274, 12, 4, '#2a3a5a');
+      s += R(132, 366, 112, 34, '#5a5e64', 'rx="2"');
+      if (!done(st, 'print')) s += R(140, 370, 96, 26, '#f4f0e6') + R(140, 370, 96, 26, '#000', 'opacity=".04"');
+      return s + drRed(st) + vignette();
+    },
+    door(st) {
+      const out = done(st, 'out'), red = done(st, 'bulb');
+      let s = drRoom();
+      // the note pinned by the door, small: its numbers under bright scribble
+      s += dkHung(30, 218, 72, 96, 2, .35) + '<g transform="rotate(-3 66 266)">' + R(30, 218, 72, 96, '#f4f0e6') + drNote(st.L.code, 66, 266, .27, red) + '</g>' + C(66, 222, 2.4, '#c8302a');
+      // the safelight lamp by the door: an empty socket, or the red bulb glowing in it
+      s += dkHung(276, 128, 32, 18, 3, .3) + R(276, 128, 32, 14, '#3a3e44', 'rx="3"') + R(286, 142, 12, 14, '#8a9098');
+      if (red) s += item('redBulb', 292, 172, .85, 180) + glow(292, 166, 70, 'Red', 1);
+      // the doorway, its frame thick across the top; the door
+      s += R(104, 104, 152, 18, '#2a2622') + R(104, 104, 152, 3, '#4a4640') + R(108, 116, 144, 388, '#14100c');
+      if (out) s += drOutside();
+      else s += '<g>' + R(116, 124, 128, 380, '#2e2a26') + R(116, 124, 128, 380, '#000', 'filter="url(#fGrain)" opacity=".5"') + R(140, 196, 80, 30, '#e8e4dc', 'rx="2"') + T(180, 211, 10, '#8a1a10', 'KEEP SHUT', 'font-weight="700" letter-spacing="1.5"')
+        + R(132, 396, 96, 92, 'none', 'stroke="#000" stroke-opacity=".5" stroke-width="2"') + shadow(182, 352, 24, 4, .4) + R(160, 322, 40, 52, '#8a9098', 'rx="5"') + C(180, 340, 4.4, '#1a1c20') + P('M177.6 341h4.8l1.6 12h-8z', '#1a1c20') + '</g>';
+      return s + drRed(st) + vignette();
+    },
+    note(st) {
+      let s = R(0, 0, W, H, 'url(#gDarkWall)') + R(0, 0, W, H, '#000', 'opacity=".25"');
+      s += '<g transform="rotate(-2 180 330)">' + shadow(186, 476, 140, 10, .6) + R(40, 190, 280, 280, '#f4f0e6', 'rx="2"') + R(40, 190, 280, 280, '#000', 'rx="2" filter="url(#fGrain)" opacity=".25"')
+        + drNote(st.L.code, 180, 330, 1, done(st, 'bulb')) + '</g>' + C(180, 198, 5, '#c8302a');
+      return s + drRed(st) + vignette(.85);
+    },
+  };
+
+  const ALL = { inn, moonbox: box, lampshop: shop, train, compass: chest, theatre, attic, hive, post, clocks, starbox, lighthouse, observatory, musicbox, darkroom };
   // the picture of a view; a missing view draws a plain dark wall, so a typo never breaks the screen
   function view(L, id, st) {
     const fn = ALL[L.id] && ALL[L.id][id];
@@ -2082,6 +2189,7 @@ const Scenes = (() => {
     theatre: [112, 132, 136, 338, 'swing', -74], attic: [112, 500, 136, 42, 'lift', 70], post: [116, 128, 128, 372, 'swing', 62], clocks: [116, 124, 128, 380, 'swing', 64],
     lighthouse: [122, 134, 124, 360, 'swing', 66, 62],
     observatory: [116, 124, 128, 380, 'swing', 64],
+    darkroom: [116, 124, 128, 380, 'swing', 64],
     // the hive's little door is the dark panel the honey plate slid off, up to the plate's end still showing
     hive: [130, 270, 88, 100, 'swing', 66] };
   function exitDoor(L) {
@@ -2090,7 +2198,7 @@ const Scenes = (() => {
     return [h[0] - 14, h[1] - 12, h[2] + 28, h[3] + 24, 'swing', 66];
   }
   // the key turned in the shut lock, the moment before the way opens (where the open drawings put it on the leaf)
-  const KEYAT = { inn: [226, 335], lampshop: [187.5, 350], train: [239.5, 318], post: [223.5, 328], clocks: [179.5, 358], observatory: [180, 348] };
+  const KEYAT = { inn: [226, 335], lampshop: [187.5, 350], train: [239.5, 318], post: [223.5, 328], clocks: [179.5, 358], observatory: [180, 348], darkroom: [180, 348] };
   // a thing hooked on rather than turned in a lock: where it hangs, and its scale (the attic's ring, on the hatch's staple)
   const HOOKAT = { attic: [180, 531, .5] };
   // where the thing that lets you out comes to rest, in the view's units, when it is not a key at its spot: [x, y, size]

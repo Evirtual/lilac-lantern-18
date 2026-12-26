@@ -480,3 +480,24 @@ test('the music box: the teeth light in the tune\'s order, and the keys open in 
   assert.ok(svg.includes('>THE TUNE: ' + L.tune.join(' \u00b7 ') + '<'), 'with reduced motion, the order is written on the glass');
   assert.ok(E.canGo(r, E.spot(L, 'window')), 'once wound, you can look again through the front glass');
 });
+
+test('the darkroom: the note reads only in red light, and the key on the frame is found from the photo', () => {
+  const L = E.level('darkroom'), run = E.freshRun(L), plan = E.plan(L);
+  assert.equal(E.step(L, 'cabinet').pz.answer, L.code, 'the note\'s numbers open the cabinet');
+  const note = () => Scenes.view(L, 'note', { run, pz: null }), nums = L.code.split('').join(' ');
+  // the pencil numbers are drawn first and the highlighter over them in white light; last, over it, in red light
+  const order = svg => svg.indexOf('>' + nums + '<') > svg.lastIndexOf('#ffd25a') ? 'over' : 'under';
+  assert.ok(E.isDark(L, run, 'note'), 'pitch dark at the start');
+  assert.equal(order(note()), 'under', 'by torchlight the scribble hides the numbers');
+  for (const id of plan.slice(0, plan.indexOf('bulb') + 1)) E.apply(L, run, E.step(L, id));
+  for (const v of Object.keys(L.views)) assert.ok(!E.isDark(L, run, v), `${v}: lit red once the safelight is in`);
+  assert.equal(order(note()), 'over', 'in red light the numbers show');
+  assert.ok(!/#2f6fc0|#3c9696/.test(nums) && /#2f6fc0/.test(note()), 'blue pencil: no red in it, so dark under red light');
+  // the photo shows the key on the frame; the frame gives nothing until the photo is up
+  const at = plan.indexOf('develop');
+  for (const id of plan.slice(plan.indexOf('bulb') + 1, at)) E.apply(L, run, E.step(L, id));
+  assert.ok(!E.ready(L, run, E.step(L, 'darkKey')), 'the key waits for the photo');
+  E.apply(L, run, E.step(L, 'develop'));
+  assert.ok(E.ready(L, run, E.step(L, 'darkKey')), 'once developed, the key on the frame can be taken');
+  assert.ok(Scenes.view(L, 'tray', { run, pz: null }).includes('class="develop"'), 'the photo in the tray comes up slowly');
+});
