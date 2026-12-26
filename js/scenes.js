@@ -1965,7 +1965,96 @@ const Scenes = (() => {
     },
   };
 
-  const ALL = { inn, moonbox: box, lampshop: shop, train, compass: chest, theatre, attic, hive, post, clocks, starbox, lighthouse, observatory };
+  // ------------------------------------------------------------------ THE MUSIC BOX
+  // a walnut box with brass corners on a dark cloth; a glass window on its works, a candle to one side
+  function mbScene(st, inner) {
+    let s = R(0, 0, W, H, '#0e0a10') + glow(180, 280, 360, 'Warm', .22)
+      + R(0, 404, W, 236, 'url(#gWoodDk)', 'filter="url(#fWood)"') + R(0, 404, W, 6, '#2a1a10')
+      + P('M10 448h340l10 192H0z', '#2a3a2e', 'filter="url(#fCloth)"') + P('M10 448h340', 'none', 'stroke="#d6a94a" stroke-opacity=".4" stroke-width="2"');
+    s += bxDefs + shadow(196, 500, 160, 22, .75);
+    s += P('M66 150h228l16 76H50z', 'url(#gWood)', 'filter="url(#fWood)"') + P('M66 150h228l16 76H50z', '#1a0c04', 'opacity=".35"') + P('M80 160h200l10 56H70z', 'none', 'stroke="#d6a94a" stroke-opacity=".45" stroke-width="2"');
+    s += R(50, 226, 260, 246, 'url(#gWood)', 'filter="url(#fWoodV)"') + R(50, 226, 260, 246, '#1a0c04', 'opacity=".3"') + R(50, 226, 260, 6, 'url(#gGold)') + R(50, 466, 260, 6, 'url(#gGold)')
+      + [[50, 226], [290, 226], [50, 452], [290, 452]].map(([x, y]) => R(x, y, 20, 20, 'url(#gGold)', 'rx="2"') + C(x + 10, y + 10, 2, '#6a4a10')).join('');
+    s += [76, 284].map(x => shadow(x + 4, 502, 20, 4, .6) + E(x, 486, 18, 14, 'url(#gBrassRim)') + E(x - 5, 481, 7, 4, '#fff', 'opacity=".25"')).join('');
+    s += bxShade('L') + inner;
+    if (done(st, 'out')) s += glow(180, 420, 260, 'White', .9);
+    return s + glow(-60, 300, 420, 'Candle', .9) + vignette(1.1);
+  }
+  // the works seen through the glass: a pinned brass cylinder over a steel comb of five numbered teeth.
+  // [x0, y0, w]: where the window is and how wide; k: how big. Once wound, the teeth light one after another in the tune's order
+  function mbWorks(st, x0, y0, w, k, play) {
+    const tx = i => x0 + w * (.14 + i * .18), tw = w * .11;
+    let s = R(x0, y0 + 12 * k, w, 34 * k, 'url(#gGold)', 'rx="' + f(16 * k) + '"') + R(x0, y0 + 14 * k, w, 6 * k, '#fff', 'opacity=".25"');
+    for (let i = 0; i < 28; i++) s += C(x0 + w * (.06 + (i * .37) % .88), y0 + 16 * k + ((i * 7) % 26) * k, 1.5 * k, '#5a3e10');
+    s += R(x0 + 4 * k, y0 + 96 * k, w - 8 * k, 12 * k, 'url(#gSteel)') + R(x0 + 4 * k, y0 + 96 * k, w - 8 * k, 2 * k, '#fff', 'opacity=".4"');
+    for (let i = 0; i < 5; i++) {
+      s += R(tx(i) - tw / 2, y0 + 44 * k, tw, 54 * k, 'url(#gSteel)', 'rx="' + f(2 * k) + '"') + R(tx(i) - tw / 2, y0 + 44 * k, tw * .3, 54 * k, '#fff', 'opacity=".25"');
+      s += R(tx(i) - tw * .8, y0 + 112 * k, tw * 1.6, 20 * k, 'url(#gBrassBody)', 'rx="' + f(3 * k) + '"') + T(tx(i), y0 + 122.5 * k, 13 * k, '#3a2410', i + 1, 'font-family="Georgia,serif" font-weight="700"');
+    }
+    if (play) {
+      // each plucked tooth flashes gold in turn, twice over; with reduced motion they don't, and the order is written on the glass instead
+      st.L.tune.forEach((n, j) => { for (const pass of [0, 5]) s += '<g class="pluck" style="animation-delay:' + (.8 + j * .8 + pass).toFixed(1) + 's">' + R(tx(n - 1) - tw / 2 - 2 * k, y0 + 42 * k, tw + 4 * k, 58 * k, '#ffe680', 'rx="' + f(3 * k) + '"') + glow(tx(n - 1), y0 + 46 * k, 26 * k, 'Warm', 1) + '</g>'; });
+      s += '<g class="tuneNum">' + R(x0 + w * .08, y0 - 4 * k, w * .84, 14 * k, '#140c08', 'rx="' + f(4 * k) + '" opacity=".85"') + T(x0 + w / 2, y0 + 3 * k, 9 * k, '#ffd84a', 'THE TUNE: ' + st.L.tune.join(' \u00b7 '), 'font-weight="700" letter-spacing="1"') + '</g>';
+    }
+    return s;
+  }
+  const mbKey = (x, y, k, n, down) => R(x - 18 * k, y + (down ? 5 : 0) * k, 36 * k, 80 * k, down ? '#d8ccb0' : '#f4ecd8', 'rx="' + f(6 * k) + '"') + R(x - 18 * k, y + (down ? 5 : 0) * k, 36 * k, 6 * k, '#fff', 'opacity=".5" rx="' + f(3 * k) + '"')
+    + T(x, y + (62 + (down ? 5 : 0)) * k, 15 * k, '#6a5a40', n, 'font-family="Georgia,serif" font-weight="700"');
+  const musicbox = {
+    front(st) {
+      let s = R(86, 244, 188, 132, 'url(#gBrassBody)', 'rx="8"') + R(96, 254, 168, 112, '#140c08', 'rx="4"') + mbWorks(st, 104, 250, 152, .78, false)
+        + R(96, 254, 168, 112, 'url(#gGlass)', 'rx="4" opacity=".7"') + P('M104 264l30-6M104 276l50-12', 'none', 'stroke="#fff" stroke-opacity=".2" stroke-width="2"');
+      s += R(150, 396, 60, 60, 'url(#gBrassBody)', 'rx="10"') + R(150, 396, 60, 60, 'none', 'rx="10" stroke="#5a3e10" stroke-width="1.5"')
+        + E(176, 438, 8, 6, '#05040a', 'transform="rotate(-20 176 438)"') + R(181, 410, 3.6, 28, '#05040a') + P('M183 410c7 3 10 7 9 13', 'none', 'stroke="#05040a" stroke-width="3.4" stroke-linecap="round"');
+      return mbScene(st, s);
+    },
+    right(st) {
+      const slid = done(st, 'slide');
+      let s = R(94, 250, 172, 6, 'url(#gGold)', 'rx="2"') + R(94, 342, 172, 6, 'url(#gGold)', 'rx="2"');
+      if (slid) s += R(98, 256, 150, 86, '#05040a') + R(104, 258, 140, 82, 'url(#bxDeep)') + (done(st, 'mbStem') ? '' : item('mbStem', 172, 300, 1.5, 35))
+        + R(244, 256, 18, 86, 'url(#gWoodLt)', 'filter="url(#fWoodV)"') + R(244, 256, 18, 86, '#000', 'opacity=".3"');
+      else s += R(98, 256, 164, 86, 'url(#gWoodLt)', 'filter="url(#fWoodV)"') + R(98, 256, 164, 86, '#000', 'opacity=".15"') + [130, 160, 190, 220].map(x => Ln(x, 266, x, 332, '#1a0c04', 1.2, 'stroke-opacity=".35"')).join('');
+      s += R(262, 252, 4, 94, '#05040a');
+      s += shadow(182, 444, 30, 4, .5) + C(180, 417, 28, 'url(#gBrassRim)') + C(180, 417, 20, 'url(#gBrassBody)') + R(173, 410, 14, 14, '#05040a', 'rx="1"');
+      if (done(st, 'wind')) s += item('mbWings', 180, 412, 1.6);
+      return mbScene(st, s);
+    },
+    back(st) {
+      const open = done(st, 'flap');
+      let s = '<g fill="none" stroke="#e8d8b0" stroke-opacity=".7" stroke-width="2.2">' + P('M160 284c-14-10-14-36 2-44M200 284c14-10 14-36-2-44', 'none') + Ln(156, 284, 204, 284, '#e8d8b0', 2.2) + Ln(160, 244, 200, 244, '#e8d8b0', 2.2)
+        + [168, 176, 184, 192].map(x => Ln(x, 246, x, 282, '#e8d8b0', 1)).join('') + '</g>';
+      if (open) s += R(116, 296, 128, 92, '#05040a', 'rx="4"') + R(122, 300, 116, 84, 'url(#bxDeep)') + (done(st, 'mbWings') ? '' : item('mbWings', 180, 340, 1.5))
+        + P('M116 388h128l6 46H110z', 'url(#gWoodLt)', 'filter="url(#fWoodV)"') + P('M116 388h128l6 46H110z', '#000', 'opacity=".25"') + C(180, 428, 3.4, 'url(#gGold)');
+      else s += R(116, 296, 128, 92, 'url(#gWoodLt)', 'rx="4" filter="url(#fWoodV)"') + R(116, 296, 128, 92, 'none', 'rx="4" stroke="#1a0c04" stroke-opacity=".5" stroke-width="2"') + C(180, 304, 4, 'url(#gGold)')
+        + R(124, 384, 14, 6, 'url(#gGold)') + R(222, 384, 14, 6, 'url(#gGold)');
+      return mbScene(st, s);
+    },
+    left(st) {
+      const pz = lockOf(st, 'keys').pz, solved = done(st, 'keys'), v = st.run.pz.keys?.v || [];
+      let s = R(56, 256, 248, 116, 'url(#gBrassBody)', 'rx="10"') + R(56, 256, 248, 116, 'none', 'rx="10" stroke="#5a3e10" stroke-width="2"');
+      pz.keys.forEach((k, i) => { s += mbKey(84 + i * 48, 270, 1, i + 1, solved || v.includes(k)); });
+      if (solved) s += R(128, 392, 104, 60, '#05040a', 'rx="4"') + R(132, 396, 96, 52, 'url(#bxDeep)') + (done(st, 'noteKey') ? '' : item('noteKey', 180, 420, 1.1)) + P('M128 392l-18 -4v68l18-4z', 'url(#gWoodLt)', 'filter="url(#fWoodV)"');
+      else s += R(128, 392, 104, 60, 'none', 'rx="4" stroke="#1a0c04" stroke-opacity=".55" stroke-width="2"');
+      return mbScene(st, s);
+    },
+    comb(st) {
+      let s = R(0, 0, W, H, 'url(#gWood)', 'filter="url(#fWoodV)"') + R(0, 0, W, H, '#1a0c04', 'opacity=".45"');
+      s += shadow(180, 520, 170, 14, .6) + R(14, 150, 332, 360, 'url(#gBrassBody)', 'rx="18"') + R(30, 166, 300, 328, '#140c08', 'rx="8"') + mbWorks(st, 44, 186, 272, 2.2, true)
+        + R(30, 166, 300, 328, 'url(#gGlass)', 'rx="8" opacity=".35"');
+      return s + glow(-30, 120, 420, 'Candle', .6) + vignette(.85);
+    },
+    keys(st) {
+      const pz = lockOf(st, 'keys').pz, solved = done(st, 'keys'), v = (st.pz && st.pz.v) || [];
+      let s = R(0, 0, W, H, 'url(#gWood)', 'filter="url(#fWoodV)"') + R(0, 0, W, H, '#1a0c04', 'opacity=".4"');
+      s += shadow(180, 520, 170, 14, .6) + R(16, 190, 328, 330, 'url(#gBrassBody)', 'rx="20"') + R(16, 190, 328, 330, '#000', 'rx="20" filter="url(#fGrain)" opacity=".5"');
+      s += progress(pz.answer.length, solved ? pz.answer.length : v.length, solved, 180, 222);
+      pz.keys.forEach((k, i) => { const x = 60 + i * 60;
+        s += '<g data-pz="' + k + '" class="pzk" role="button" aria-label="Key ' + (i + 1) + '">' + R(x - 25, 250, 50, 240, '#2a1a04', 'rx="8"') + mbKey(x, 256, 1.25, i + 1, solved || v.includes(k)) + R(x - 28, 246, 56, 250, 'transparent') + '</g>'; });
+      return s + glow(-30, 120, 420, 'Candle', .6) + vignette(.85);
+    },
+  };
+
+  const ALL = { inn, moonbox: box, lampshop: shop, train, compass: chest, theatre, attic, hive, post, clocks, starbox, lighthouse, observatory, musicbox };
   // the picture of a view; a missing view draws a plain dark wall, so a typo never breaks the screen
   function view(L, id, st) {
     const fn = ALL[L.id] && ALL[L.id][id];

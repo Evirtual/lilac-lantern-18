@@ -897,6 +897,59 @@ const LevelData = [
         hints: ['The sun is a key.', 'The keyhole in the door.', 'Hold the sun key and tap the keyhole.'] },
     ],
   },
+  // ================================================================== PUZZLE BOXES 5
+  {
+    id: 'musicbox', type: 'boxes', n: 5, name: 'The Music Box',
+    intro: 'A walnut music box, silent. Wind it and listen',
+    walls: ['front', 'right', 'back', 'left'],
+    views: {
+      front: { name: 'Front' }, right: { name: 'Right side' }, back: { name: 'Back' }, left: { name: 'Left side' },
+      comb: { up: 'front', name: 'Through the glass' }, keys: { up: 'left', name: 'The ivory keys' },
+    },
+    start: { items: [] },
+    // the teeth the pins pluck, in the order they play; the teeth and the keys are both numbered 1 to 5
+    tune: [3, 1, 4, 2, 5],
+    items: {
+      mbWings: { name: 'Key bow' }, mbStem: { name: 'Key stem' }, mbWinder: { name: 'Winding key' }, noteKey: { name: 'Note key' },
+    },
+    spots: [
+      // the front: a glass window on the works, the keyhole under it
+      { id: 'window', view: 'front', hit: [86, 244, 188, 132], go: 'comb', goAfter: 'wind', say: 'Through the glass: a brass cylinder and a steel comb, quite still' },
+      { id: 'noteHole', view: 'front', hit: [150, 396, 60, 60] },
+      // the right side: a panel that slides, and the winding hole
+      { id: 'panel', view: 'right', hit: [98, 254, 164, 90], say: 'The panel, slid away into the box', moved: { after: 'slide', hit: [244, 250, 47, 98] } },
+      { id: 'stemSpot', view: 'right', hit: [110, 266, 128, 68], showAfter: 'slide', glint: [172, 300] },
+      { id: 'socket', view: 'right', hit: [146, 384, 68, 66], sayAfter: { wind: 'The winding key, left in its hole' } },
+      // the back: a little hinged flap
+      { id: 'flap', view: 'back', hit: [116, 296, 128, 92], say: 'The flap hangs open', moved: { after: 'flap', hit: [116, 392, 128, 50] } },
+      { id: 'wingsSpot', view: 'back', hit: [128, 304, 104, 76], showAfter: 'flap', glint: [180, 340] },
+      { id: 'lyre', view: 'back', hit: [124, 238, 112, 50], say: 'A lyre, inlaid in pale wood' },
+      // the left side: five little ivory keys, and a panel under them that springs open
+      { id: 'keysSpot', view: 'left', hit: [56, 256, 248, 116], go: 'keys', goUntil: 'keys', sayAfter: { keys: 'The ivory keys, all pressed in' } },
+      { id: 'nkSpot', view: 'left', hit: [128, 392, 104, 60], showAfter: 'keys', glint: [180, 420] },
+    ],
+    steps: [
+      { id: 'flap', kind: 'open', spot: 'flap', say: 'The flap drops open. Something is clipped inside',
+        hints: ['One side has a little door of its own.', 'The flap on the back.', 'Tap the flap on the back to open it.'] },
+      { id: 'mbWings', kind: 'take', spot: 'wingsSpot', item: 'mbWings', needs: ['flap'], say: 'A brass bow with two wings, and a hole in the middle',
+        hints: ['The flap was hiding something.', 'Inside the flap on the back.', 'Take the brass bow.'] },
+      { id: 'slide', kind: 'open', spot: 'panel', say: 'The panel slides away. A brass stem lies behind it',
+        hints: ['A side of the box is not quite solid.', 'The panel on the right side.', 'Tap the panel on the right side to slide it.'] },
+      { id: 'mbStem', kind: 'take', spot: 'stemSpot', item: 'mbStem', needs: ['slide'], say: 'A brass stem with a square end',
+        hints: ['The panel was hiding something.', 'Behind the panel on the right side.', 'Take the brass stem.'] },
+      { id: 'mbWinder', kind: 'combine', items: ['mbStem', 'mbWings'], make: 'mbWinder', say: 'The stem fits the bow: a winding key',
+        hints: ['Two things you carry make one.', 'The brass stem and the brass bow.', 'Tap the stem, then the bow.'] },
+      { id: 'wind', kind: 'use', act: 'turn', spot: 'socket', item: 'mbWinder', show: 'comb', say: 'Click, click, click. The cylinder turns and a tune plays', locked: 'A square winding hole, with nothing in it',
+        hints: ['A music box has to be wound.', 'The winding hole on the right side.', 'Hold the winding key and tap the winding hole.'] },
+      { id: 'keys', kind: 'solve', view: 'keys', needs: ['wind'], say: 'The last note rings. A little panel springs open',
+        pz: { type: 'order', keys: ['k1', 'k2', 'k3', 'k4', 'k5'], answer: ['k3', 'k1', 'k4', 'k2', 'k5'] },
+        hints: ['The five keys want the tune.', 'Watch which teeth of the comb play, through the front glass.', 'The teeth play 3, 1, 4, 2, 5: press the keys in that order.'] },
+      { id: 'noteKey', kind: 'take', spot: 'nkSpot', item: 'noteKey', needs: ['keys'], say: 'A small key with a bow like a note of music',
+        hints: ['A panel sprang open.', 'Under the ivory keys, on the left side.', 'Take the note key.'] },
+      { id: 'out', kind: 'use', spot: 'noteHole', item: 'noteKey', escape: true, locked: 'A keyhole shaped like a note of music',
+        hints: ['The key is shaped like its keyhole.', 'The keyhole on the front, under the glass.', 'Hold the note key and tap the keyhole on the front.'] },
+    ],
+  },
 ];
 if (typeof module !== 'undefined') module.exports = LevelData;
 globalThis.LevelData = LevelData;

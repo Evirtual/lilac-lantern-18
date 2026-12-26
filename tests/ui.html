@@ -20,7 +20,7 @@ Your saved game is put back when the run ends. Serve the folder (<code>npm run s
 <iframe id="stage" title="app under test"></iframe>
 <script>
 const KEY = 'lilacLantern18';
-const LEVEL_IDS = ['inn', 'moonbox', 'lampshop', 'train', 'compass', 'theatre', 'attic', 'hive', 'post', 'clocks', 'starbox', 'lighthouse', 'observatory'];   // every built level; the engine tests check this list is complete
+const LEVEL_IDS = ['inn', 'moonbox', 'lampshop', 'train', 'compass', 'theatre', 'attic', 'hive', 'post', 'clocks', 'starbox', 'lighthouse', 'observatory', 'musicbox'];   // every built level; the engine tests check this list is complete
 const backup = localStorage.getItem(KEY);
 const restore = () => backup == null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, backup);
 addEventListener('pagehide', restore);   // leaving mid-run must not leave a test game behind

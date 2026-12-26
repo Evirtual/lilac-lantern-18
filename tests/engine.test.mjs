@@ -463,3 +463,20 @@ test('the observatory: the stars on the chart set the case, the planets in the t
   const lit = E.freshRun(L); E.apply(L, lit, E.step(L, 'lampUp'));
   assert.ok(Scenes.view(L, 'desk', { run: lit, pz: null }).includes('class="star"') && E.reachable(L, lit, 'chart'), 'with the lamp up, the chart shows');
 });
+
+test('the music box: the teeth light in the tune\'s order, and the keys open in that order', () => {
+  const L = E.level('musicbox'), pz = E.step(L, 'keys').pz;
+  assert.deepEqual(pz.answer, L.tune.map(n => 'k' + n), 'key n is tooth n: the keys open in the order the teeth play');
+  assert.notDeepEqual(pz.keys, pz.answer, 'the keys are not already in that order');
+  const r = E.freshRun(L); assert.ok(!E.reachable(L, r, 'comb') || !E.canGo(r, E.spot(L, 'window')), 'before it is wound, the glass shows only still works');
+  for (const id of E.plan(L).slice(0, E.plan(L).indexOf('wind') + 1)) E.apply(L, r, E.step(L, id));
+  const svg = Scenes.view(L, 'comb', { run: r, pz: null });
+  // the flashes: one per note, twice over, each later than the last, over the tooth that plays
+  const flashes = [...svg.matchAll(/class="pluck" style="animation-delay:([\d.]+)s"><rect x="([\d.]+)"/g)].map(m => [+m[1], +m[2]]);
+  assert.equal(flashes.length, L.tune.length * 2);
+  const first = [...flashes].sort((a, b) => a[0] - b[0]).slice(0, L.tune.length), xs = [...new Set(first.map(f => f[1]))].sort((a, b) => a - b);
+  assert.deepEqual(first.map(f => xs.indexOf(f[1]) + 1), L.tune, 'the teeth flash 3, 1, 4, 2, 5');
+  assert.ok(first.every((f, i) => !i || f[0] > first[i - 1][0]), 'one after another');
+  assert.ok(svg.includes('>THE TUNE: ' + L.tune.join(' \u00b7 ') + '<'), 'with reduced motion, the order is written on the glass');
+  assert.ok(E.canGo(r, E.spot(L, 'window')), 'once wound, you can look again through the front glass');
+});

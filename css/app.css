@@ -320,6 +320,11 @@ body:has(#cel:not([hidden])) .chips{visibility:hidden}
 /* the observatory: a shooting star crosses the telescope's view once (reduced motion: the rule above makes it never show) */
 .shoot{opacity:0;animation:shoot 1.2s ease-out .9s 1 both}
 @keyframes shoot{0%{opacity:0;transform:translate(-90px,34px)}25%{opacity:1}100%{opacity:0;transform:translate(70px,-26px)}}
+/* the music box: the plucked teeth light in turn; with reduced motion they stay dark and the order shows as numbers */
+.pluck{opacity:0;animation:pluck .7s ease-out 1 both}
+@keyframes pluck{0%{opacity:0}10%,55%{opacity:1}100%{opacity:0}}
+.tuneNum{display:none}
+@media (prefers-reduced-motion:reduce){.tuneNum{display:inline}}
 @keyframes celIn{from{opacity:0}}
 @keyframes celRays{to{transform:rotate(360deg)}}
 @keyframes celArt{from{opacity:0;transform:translateY(-40px) scale(.4) rotate(-14deg)}}

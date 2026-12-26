@@ -66,13 +66,13 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 let actx = null;
 // quiet as soon as the game is out of sight: another tab, another app, the screen off
 document.addEventListener('visibilitychange', () => { if (actx) document.hidden ? actx.suspend() : actx.resume(); });
-function tone(freqs, { dur = .12, type = 'sine', vol = .12, gap = .07, noise = false } = {}) {
+function tone(freqs, { dur = .12, type = 'sine', vol = .12, gap = .07, noise = false, delay = 0 } = {}) {
   if (!S.sound || TEST) return;
   try {
     actx ||= new (window.AudioContext || window.webkitAudioContext)();
     const t0 = actx.currentTime;
     freqs.forEach((fq, i) => {
-      const g = actx.createGain(), t = t0 + i * gap;
+      const g = actx.createGain(), t = t0 + delay + i * gap;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
       let src;
       if (noise) { const b = actx.createBuffer(1, actx.sampleRate * dur, actx.sampleRate), d = b.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / d.length); src = actx.createBufferSource(); src.buffer = b; const fl = actx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = fq; src.connect(fl); fl.connect(g); }
@@ -91,6 +91,8 @@ const SND = {
   win: () => tone([392, 523, 659, 784, 1047, 1319], { dur: .35, vol: .1, type: 'triangle', gap: .09 }),
   tick: () => tone([1200], { dur: .03, vol: .04, type: 'square' }),
   fold: () => tone([300], { dur: .18, vol: .06, noise: true }),
+  // the music box: its five teeth, low to high, played in the tune's order twice, as the teeth light (the same times as .pluck in the picture)
+  tune: notes => { for (const delay of [.8, 5.8]) tone(notes.map(n => [523, 587, 659, 784, 880][n - 1]), { dur: .7, vol: .09, type: 'triangle', gap: .8, delay }); },
 };
 const SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
 const SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M15.5 8.5l6.5 7M22 8.5l-6.5 7" stroke-width="2.8"/></svg>';
@@ -419,8 +421,10 @@ function goPlay(id) {
 // ---------- playing ----------
 let beam = { x: 180, y: 300 };
 const isWall = v => LV().walls.includes(v);
+let tuneAt = null;   // the music box's tune plays as you come to look through its glass, not again while you stay
 function drawScene() {
   const L = LV(), run = RUN();
+  const here = L.id + ':' + run.view; if (L.tune && run.view === 'comb' && tuneAt !== here) SND.tune(L.tune); tuneAt = here;
   const m = sceneMarkup(L, run, run.view);
   $('scene').innerHTML = m.s; $('leaf').innerHTML = m.leaf || ''; $('leaf').toggleAttribute('hidden', !m.leaf); $('night').innerHTML = m.night; $('warm').innerHTML = m.glow; $('tint').innerHTML = m.tint || ''; $('tint').toggleAttribute('hidden', !m.tint);
   $('night').toggleAttribute('hidden', !m.night); $('warm').toggleAttribute('hidden', !m.glow);   // no layers, and no blending, in a lit room (an svg has no .hidden)
