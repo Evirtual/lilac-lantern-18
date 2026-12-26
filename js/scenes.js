@@ -1785,7 +1785,187 @@ const Scenes = (() => {
     },
   };
 
-  const ALL = { inn, moonbox: box, lampshop: shop, train, compass: chest, theatre, attic, hive, post, clocks, starbox, lighthouse };
+  // ------------------------------------------------------------------ THE OBSERVATORY
+  // a round stone room under a wooden dome; a green desk lamp is the light, and the moon once the dome's slit is open
+  const obsRoom = () => room({ wall: 'url(#gWallObs)', paper: '', floorY: 500, beams: false });
+  const obsLight = (x, y) => glow(x, y, 380, 'Warm', .45) + R(0, 0, W, H, '#080a18', 'opacity=".2" pointer-events="none"');
+  // the three figures on the star chart, as stars joined by lines: [points, closed]. How many stars each has is the case's code
+  const OBS_FIG = {
+    crescent: [[[30, -40], [-8, -36], [-34, -6], [-22, 30], [18, 44]], false],
+    cup: [[[-50, -30], [-32, 36], [32, 36], [50, -30]], false],
+    crown: [[[-55, 30], [-62, -30], [-30, -2], [0, -42], [30, -2], [62, -30], [55, 30]], true],
+  };
+  const OBS_ORDER = ['crescent', 'cup', 'crown'];   // the case's wheels, left to right
+  function obsFigure(kind, cx, cy, k = 1) {
+    const [pts, closed] = OBS_FIG[kind], at = pts.map(([x, y]) => [cx + x * k, cy + y * k]);
+    return P('M' + at.map(([x, y]) => f(x) + ' ' + f(y)).join('L') + (closed ? 'z' : ''), 'none', 'stroke="#4a5a8a" stroke-width="' + f(1.6 * k) + '" stroke-dasharray="' + f(4 * k) + ' ' + f(3 * k) + '" stroke-opacity=".8"')
+      + at.map(([x, y]) => C(x, y, 5.5 * k, '#1a2a5a', 'class="star"') + C(x - 1.6 * k, y - 1.6 * k, 1.6 * k, '#fff', 'opacity=".5"')).join('');
+  }
+  // the same figures engraved on the case as plain outlines, not stars: you match them by their shape
+  function obsSymbol(kind, cx, cy, s, col = '#3a2410') {
+    const st = 'fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+    if (kind === 'crescent') return P('M' + f(cx + s * .3) + ' ' + f(cy - s) + 'A' + f(s) + ' ' + f(s) + ' 0 1 0 ' + f(cx + s * .3) + ' ' + f(cy + s) + 'A' + f(s * .78) + ' ' + f(s * .78) + ' 0 1 1 ' + f(cx + s * .3) + ' ' + f(cy - s) + 'z', 'none', st);
+    if (kind === 'cup') return P('M' + f(cx - s) + ' ' + f(cy - s * .8) + 'Q' + f(cx - s) + ' ' + f(cy + s * .4) + ' ' + f(cx) + ' ' + f(cy + s * .35) + 'Q' + f(cx + s) + ' ' + f(cy + s * .4) + ' ' + f(cx + s) + ' ' + f(cy - s * .8) + 'z' + 'M' + f(cx) + ' ' + f(cy + s * .35) + 'V' + f(cy + s) + 'M' + f(cx - s * .55) + ' ' + f(cy + s) + 'H' + f(cx + s * .55), 'none', st);
+    return P('M' + f(cx - s) + ' ' + f(cy + s * .6) + 'L' + f(cx - s * 1.1) + ' ' + f(cy - s * .6) + 'L' + f(cx - s * .5) + ' ' + f(cy) + 'L' + f(cx) + ' ' + f(cy - s * .9) + 'L' + f(cx + s * .5) + ' ' + f(cy) + 'L' + f(cx + s * 1.1) + ' ' + f(cy - s * .6) + 'L' + f(cx + s) + ' ' + f(cy + s * .6) + 'z', 'none', st);
+  }
+  // a planet, told apart by more than its colour: the red one plain with craters, the ringed one, the blue one with a white cap, the striped one
+  function obsPlanet(kind, x, y, r) {
+    if (kind === 'red') return C(x, y, r, '#c4502e') + E(x - r * .3, y - r * .2, r * .22, r * .16, '#8a2e18') + E(x + r * .35, y + r * .3, r * .18, r * .13, '#8a2e18') + C(x - r * .35, y - r * .35, r * .3, '#fff', 'opacity=".2"');
+    if (kind === 'blue') return C(x, y, r, '#3a72d0') + E(x, y - r * .72, r * .55, r * .26, '#eef4ff') + C(x - r * .35, y - r * .3, r * .3, '#fff', 'opacity=".2"');
+    if (kind === 'striped') return C(x, y, r, '#d89a5a') + [-.55, -.2, .15, .5].map((dy, i) => E(x, y + dy * r, r * Math.sqrt(1 - dy * dy) * .97, r * .09, i % 2 ? '#a8602a' : '#f0d0a0')).join('') + C(x - r * .35, y - r * .35, r * .3, '#fff', 'opacity=".15"');
+    // ringed: the back of the ring, the planet, then the front of the ring over it
+    return P('M' + f(x - r * 1.75) + ' ' + f(y) + 'A' + f(r * 1.75) + ' ' + f(r * .5) + ' 0 0 1 ' + f(x + r * 1.75) + ' ' + f(y), 'none', 'stroke="#e8d8a8" stroke-width="' + f(r * .22) + '"')
+      + C(x, y, r, '#d8c08a') + E(x, y - r * .3, r * .9, r * .12, '#c0a060', 'opacity=".6"')
+      + P('M' + f(x - r * 1.75) + ' ' + f(y) + 'A' + f(r * 1.75) + ' ' + f(r * .5) + ' 0 0 0 ' + f(x + r * 1.75) + ' ' + f(y), 'none', 'stroke="#f4e8c0" stroke-width="' + f(r * .22) + '"');
+  }
+  // the chart: drawn in close-up units (x 24..336, y 112..532); the desk shows it small
+  function obsChart() {
+    let s = R(24, 112, 312, 420, '#e9dfc4', 'rx="3"') + R(24, 112, 312, 420, '#000', 'rx="3" filter="url(#fGrain)"') + R(36, 124, 288, 396, 'none', 'stroke="#8a7650" stroke-width="1.4" stroke-opacity=".7"')
+      + [180, 300, 420].map(y => P('M36 ' + (y + 20) + 'Q180 ' + (y - 16) + ' 324 ' + (y + 20), 'none', 'stroke="#8a7650" stroke-width="1" stroke-opacity=".35"')).join('')
+      + T(180, 146, 14, '#3a2a1a', 'STAR CHART', 'letter-spacing="4" font-family="Georgia,serif"');
+    [['cup', 220, 'THE CUP'], ['crown', 340, 'THE CROWN'], ['crescent', 452, 'THE CRESCENT']].forEach(([k, y, name]) => { s += obsFigure(k, 180, y) + T(180, y + (k === 'crescent' ? 62 : 54), 11, '#5a4a30', name, 'letter-spacing="2" font-family="Georgia,serif"'); });
+    return s;
+  }
+  // the brass sun on top of the orrery: down in its collar, sprung up on its rod, or gone
+  function obsSun(st, x, y, r, up) {
+    if (done(st, 'sunKey')) return R(x - r * .1, y - up, r * .2, up, 'url(#gGold)') + E(x, y - up, r * .5, r * .2, '#6a4a10');
+    const sy = done(st, 'orrery') ? y - up : y;
+    let s = done(st, 'orrery') ? R(x - r * .1, sy, r * .2, up, 'url(#gGold)') : '';
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s += P('M' + f(x + r * .8 * Math.cos(a - .25)) + ' ' + f(sy + r * .8 * Math.sin(a - .25)) + 'L' + f(x + r * 1.45 * Math.cos(a)) + ' ' + f(sy + r * 1.45 * Math.sin(a)) + 'L' + f(x + r * .8 * Math.cos(a + .25)) + ' ' + f(sy + r * .8 * Math.sin(a + .25)) + 'z', 'url(#gGold)', 'stroke="#6a4a10" stroke-width="' + f(r * .05) + '"'); }
+    return s + C(x, sy, r, 'url(#gGold)') + C(x, sy, r, 'none', 'stroke="#6a4a10" stroke-width="' + f(r * .07) + '"') + C(x - r * .3, sy - r * .3, r * .3, '#fff', 'opacity=".45"') + (done(st, 'orrery') ? glow(x, sy, r * 3, 'Warm', .7) : '');
+  }
+  // the orrery's arms, each holding a planet round the sun; they stand at one place shut, and swing round once it opens
+  const OBS_ARMS = [['red', 1, -150], ['ringed', 1.5, -30], ['blue', 2, 160], ['striped', 2.5, 20]];
+  function obsArms(st, x, y, k) {
+    const turn = done(st, 'orrery') ? 70 : 0;
+    return OBS_ARMS.map(([p, rr, a]) => { const ang = (a + turn) * Math.PI / 180, px = x + 30 * rr * k * Math.cos(ang), py = y + 12 * rr * k * Math.sin(ang);
+      return Ln(x, y, px, py, 'url(#gGold)', 2 * k) + obsPlanet(p, px, py, 7 * k); }).join('');
+  }
+  const obsOutside = () => '<clipPath id="litObsDoor"><rect x="116" y="124" width="128" height="380"/></clipPath><g clip-path="url(#litObsDoor)">'
+    + R(116, 124, 128, 380, 'url(#gNight)') + [...Array(22)].map((_, i) => C(120 + (i * 53) % 120, 132 + (i * 37) % 200, (i % 3) * .4 + .6, '#fff', 'opacity=".75"')).join('')
+    + P('M116 360c30-30 60-36 90-24s30 10 38 4v164H116z', '#0a0e1c') + P('M116 400c40-16 80-18 128-4v108H116z', '#141a2a')
+    + [[150, 372], [158, 378], [228, 352]].map(([x, y]) => C(x, y, 1.6, '#ffcf7a')).join('')
+    + P('M170 504l10-104h4l22 104z', '#2a3040') + '</g>' + R(110, 496, 140, 10, '#5a5650')
+    + P('M116 504H244L272 600H88z', '#9fc0ff', 'opacity=".06" style="mix-blend-mode:screen" pointer-events="none"');
+  // the keyhole plate: a brass sun with rays, the keyhole in it
+  const obsLock = () => { let s = shadow(182, 352, 26, 4, .4);
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s += Ln(180 + 18 * Math.cos(a), 348 + 18 * Math.sin(a), 180 + 28 * Math.cos(a), 348 + 28 * Math.sin(a), 'url(#gGold)', 3); }
+    return s + C(180, 348, 19, 'url(#gBrassBody)') + C(180, 348, 19, 'none', 'stroke="#5a3e10" stroke-width="1.5"') + C(180, 343, 4.2, '#1a0c04') + P('M177.6 344h4.8l1.6 11h-8z', '#1a0c04'); };
+
+  const observatory = {
+    scope(st) {
+      const open = done(st, 'dome'), focused = done(st, 'focus');
+      let s = obsRoom();
+      // the dome: curved wooden panels over the room, an iron rail at its foot; the slit up the middle
+      s += R(0, 0, W, 210, 'url(#gWoodDk)', 'filter="url(#fWoodV)"') + R(0, 0, W, 210, '#000', 'opacity=".35"')
+        + [-80, 20, 96, 264, 340, 440].map(x => P('M' + x + ' 210Q' + f(180 + (x - 180) * .7) + ' 90 ' + f(180 + (x - 180) * .45) + ' 0', 'none', 'stroke="#120a06" stroke-width="3" stroke-opacity=".8"')).join('');
+      if (open) s += R(148, 0, 64, 204, 'url(#gNight)') + [[160, 24], [196, 46], [170, 80], [204, 112], [158, 134], [188, 150]].map(([x, y]) => C(x, y, 1.1, '#fff', 'opacity=".85"')).join('')
+        + moon('crescent', 190, 176, 11, '#f4efd8', '#0e1636') + R(84, 0, 60, 204, 'url(#gWoodLt)', 'filter="url(#fWoodV)"') + R(84, 0, 60, 204, '#000', 'opacity=".45"');   // the shutter, slid aside
+      else s += R(148, 0, 64, 204, 'url(#gWoodLt)', 'filter="url(#fWoodV)"') + R(148, 0, 64, 204, '#000', 'opacity=".3"') + [40, 100, 160].map(y => Ln(148, y, 212, y, '#120a06', 2)).join('');
+      s += R(144, 0, 5, 206, 'url(#gGold)') + R(211, 0, 5, 206, 'url(#gGold)') + R(0, 204, W, 10, 'url(#gIron)') + R(0, 213, W, 3, '#0008');
+      // the dome wheel on the wall, its chain up to the rail; the square socket at its hub takes a crank
+      s += Ln(68, 258, 68, 214, '#4a4e56', 3, 'stroke-dasharray="4 2"') + shadow(72, 300, 38, 36, .4) + C(68, 294, 34, 'none', 'stroke="#2a2e34" stroke-width="9"') + C(68, 294, 34, 'none', 'stroke="#6a7078" stroke-width="3"')
+        + [0, 60, 120].map(a => { const c = Math.cos(a * Math.PI / 180) * 32, n = Math.sin(a * Math.PI / 180) * 32; return Ln(68 - c, 294 - n, 68 + c, 294 + n, '#3a3e44', 4); }).join('')
+        + C(68, 294, 12, 'url(#gSteel)') + R(62, 288, 12, 12, '#14161a', 'rx="1"');
+      if (open) s += item('crank', 84.8, 279.6, 1.2);
+      // the telescope on its iron pier, aimed up at the slit
+      s += shadow(226, 500, 48, 7) + E(226, 497, 40, 7, '#1a1c20') + P('M212 300h28l10 196h-48z', 'url(#gIron)') + P('M212 300h6l-6 196h-10z', '#fff', 'opacity=".08"') + C(226, 296, 15, 'url(#gIron)');
+      s += '<g transform="translate(225 295) rotate(-111)">' + R(-100, -6, 26, 12, '#2a2e34', 'rx="2"') + R(-104, -8, 6, 16, '#14161a', 'rx="2"')
+        + R(-78, -17, 156, 34, 'url(#gBrassBody)', 'rx="6"') + R(-78, -12, 156, 5, '#fff', 'opacity=".22"') + [-44, 0, 40].map(x => R(x, -18, 6, 36, 'url(#gGold)')).join('')
+        + R(62, -21, 26, 42, 'url(#gBrassBody)', 'rx="3"') + R(86, -19, 4, 38, '#1e2a48')
+        + R(-62, 15, 8, 9, '#3a3e44') + (focused ? C(-58, 28, 9, 'url(#gGold)') + C(-58, 28, 9, 'none', 'stroke="#6a4a10" stroke-width="1.6" stroke-dasharray="1.4 1.4"') : '') + '</g>';
+      // the stool, and the little table with the logbook
+      s += shadow(86, 506, 38, 6) + Ln(66, 448, 54, 504, '#3a2414', 5) + Ln(106, 448, 118, 504, '#3a2414', 5) + Ln(86, 450, 86, 506, '#2a180c', 5) + E(86, 446, 36, 10, 'url(#gWood)') + E(86, 443, 36, 9, 'url(#gWoodLt)', 'filter="url(#fWood)"');
+      s += shadow(306, 504, 34, 5) + R(302, 454, 8, 48, 'url(#gWoodDk)') + E(306, 502, 22, 5, 'url(#gWoodDk)') + E(306, 452, 42, 9, 'url(#gWoodLt)', 'filter="url(#fWood)"')
+        + P('M276 446l29 3v-12l-29-3z', '#efe6d0') + P('M305 449l29-3v-12l-29 3z', '#e6dcc4') + [438, 442].map(y => Ln(281, y, 300, y + 2, '#5a4a30', .8) + Ln(310, y + 2, 329, y, '#5a4a30', .8)).join('');
+      s += obsLight(-40, 300);
+      if (open) s += P('M148 204h64l90 296H58z', 'url(#gMoon)', 'filter="url(#fSoft)" style="mix-blend-mode:screen" pointer-events="none"') + glow(186, 176, 90, 'White', .35);
+      return s + vignette();
+    },
+    desk(st) {
+      const open = done(st, 'case'), bright = done(st, 'lampUp');
+      let s = obsRoom();
+      // the star chart pinned to the wall, as close up but small; in the shadow until the lamp is turned up, too dim to make out
+      s += shadow(124, 318, 84, 6, .4) + '<g transform="translate(40 116) scale(.5333) translate(-24 -112)">' + (bright ? obsChart() : R(24, 112, 312, 420, '#6a6250', 'rx="3"') + R(24, 112, 312, 420, '#000', 'rx="3" filter="url(#fGrain)"')) + '</g>' + [[46, 122], [196, 122], [46, 334], [196, 334]].map(([x, y]) => C(x, y, 2.4, '#b8302a')).join('');
+      // the desk: its top, the drawer pulled out a little on the left, a shut one on the right
+      s += P('M14 340h332l14 30H0z', 'url(#gWoodLt)', 'filter="url(#fWood)"') + R(0, 370, W, 12, 'url(#gWood)') + R(0, 381, W, 3, '#0008') + R(24, 384, 312, 116, 'url(#gWood)', 'filter="url(#fWoodV)"') + R(24, 384, 312, 116, '#000', 'opacity=".2"');
+      s += bxDrawer(60, 388, 120, 40, { deep: 22, front: 'url(#gWoodLt)', fx: 'filter="url(#fWoodV)"', wall: '#140a04', floor: '#2a1a10', inside: done(st, 'arm') ? '' : item('arm', 118, 402, .95, 42) });
+      s += R(198, 390, 120, 40, 'url(#gWoodLt)', 'rx="3" filter="url(#fWoodV)"') + R(198, 390, 120, 40, 'none', 'rx="3" stroke="#000" stroke-opacity=".35" stroke-width="1.5"') + C(258, 410, 5, 'url(#gBrassRim)');
+      // the green desk lamp, its foot behind the case
+      s += Ln(284, 334, 284, 202, 'url(#gGold)', 4) + P('M246 202h76l-12-34h-52z', '#1e5a3a') + P('M258 168h52l4 8h-60z', '#3a8a5a', 'opacity=".6"') + E(284, 202, 38, 5, bright ? '#fff3c8' : '#8a7a50') + glow(284, 214, bright ? 140 : 60, 'Warm', bright ? 1 : .6);
+      // the instrument case on the desk: rosewood, a brass plate with its three wheels and the three figures over them
+      if (open) s += P('M232 292h96l-6-42h-84z', '#3a1a14') + P('M240 288h80l-5-32h-70z', 'url(#gVelvet)', 'filter="url(#fCloth)"');
+      s += shadow(280, 346, 58, 5) + R(228, 296, 104, 48, 'url(#gRosewood)', 'rx="4"') + R(228, 296, 104, 4, '#fff', 'opacity=".15"') + R(248, 304, 64, 34, 'url(#gBrassBody)', 'rx="3"')
+        + OBS_ORDER.map((k, i) => obsSymbol(k, 262 + i * 18, 310, 3.4, '#3a2410')).join('') + lockWindows(st, 'case', [262, 280, 298], 316, 13, 18, 10);
+      if (!open) s += P('M226 296h108l-6-8h-96z', 'url(#gRosewood)');
+      return s + (bright ? obsLight(284, 214) : R(0, 0, W, H, '#05060e', 'opacity=".45" pointer-events="none"')) + vignette();
+    },
+    chart() {
+      let s = R(0, 0, W, H, 'url(#gWallObs)') + R(0, 0, W, H, '#000', 'filter="url(#fGrain)"');
+      s += shadow(184, 540, 150, 10, .5) + obsChart() + [[34, 122], [326, 122], [34, 522], [326, 522]].map(([x, y]) => C(x, y, 4, '#b8302a') + C(x - 1, y - 1, 1.4, '#fff', 'opacity=".6"')).join('');
+      return s + glow(320, 80, 420, 'Warm', .45) + vignette(.85);
+    },
+    case(st) {
+      const open = done(st, 'case');
+      let s = R(0, 0, W, H, 'url(#gWood)', 'filter="url(#fWood)"') + R(0, 0, W, H, '#000', 'opacity=".3"');
+      if (open) s += P('M52 176h256l-6-110H58z', '#3a1a14') + P('M66 170h228l-5-92H71z', 'url(#gVelvet)', 'filter="url(#fCloth)"') + R(52, 172, 256, 8, 'url(#gGold)')
+        + P('M44 180h272l12 100H32z', '#1a0c10') + P('M58 190h244l8 80H50z', 'url(#gVelvet)', 'filter="url(#fCloth)"') + E(180, 214, 34, 16, '#0a0406')
+        + (done(st, 'knob') ? '' : item('knob', 180, 210, 1.3));
+      else s += P('M44 180h272l12 100H32z', 'url(#gRosewood)') + P('M44 180h272l12 100H32z', '#000', 'filter="url(#fGrain)" opacity=".6"') + R(150, 270, 60, 10, 'url(#gGold)', 'rx="2"');
+      s += shadow(180, 528, 160, 14, .7) + R(32, 280, 296, 240, 'url(#gRosewood)', 'rx="8"') + R(32, 280, 296, 240, '#000', 'rx="8" filter="url(#fGrain)" opacity=".6"') + R(32, 280, 296, 5, '#fff', 'opacity=".12"')
+        + [[32, 280], [308, 280], [32, 500], [308, 500]].map(([x, y]) => R(x, y, 20, 20, 'url(#gGold)', 'rx="2"')).join('');
+      s += R(64, 312, 232, 178, 'url(#gBrassBody)', 'rx="12"') + R(64, 312, 232, 178, 'none', 'rx="12" stroke="#5a3e10" stroke-width="2"');
+      s += OBS_ORDER.map((k, i) => obsSymbol(k, 114 + i * 66, 346, 17)).join('');
+      s += wheels(lockOf(st, 'case').pz, st.pz, 180, 420, { w: 50, gap: 66 });
+      return s + glow(320, 80, 420, 'Warm', .5) + vignette(.85);
+    },
+    eyepiece(st) {
+      let s = R(0, 0, W, H, '#020208') + C(180, 320, 150, 'url(#gNight)');
+      for (let i = 0; i < 26; i++) { const x = 50 + (i * 97) % 260, y = 190 + (i * 61) % 260; if (Math.abs(y - 320) > 40) s += C(x, y, (i % 3) * .3 + .5, '#fff', 'opacity=".55"'); }
+      const r = { red: 13, ringed: 15, blue: 14, striped: 21 };
+      st.L.planets.forEach((p, i) => { s += obsPlanet(p, 72 + i * 72, 320, r[p]); });
+      if (!st.thumb) s += '<g class="shoot" pointer-events="none">' + Ln(196, 226, 250, 206, '#fff', 1.4, 'stroke-opacity=".35"') + Ln(232, 213, 250, 206, '#fff', 2.2) + C(251, 205.6, 2.4, '#fff') + '</g>';   // once, as you first look
+      s += P('M0 0H360V640H0zM180 170a150 150 0 1 0 .1 0z', '#020208', 'fill-rule="evenodd"') + C(180, 320, 150, 'none', 'stroke="#14161c" stroke-width="22"') + C(180, 320, 162, 'none', 'stroke="url(#gBrassBody)" stroke-width="6"')
+        + P('M84 236a120 120 0 0 1 60-50', 'none', 'stroke="#fff" stroke-opacity=".12" stroke-width="8" stroke-linecap="round"');
+      return s;
+    },
+    orrery(st) {
+      const pz = lockOf(st, 'orrery').pz, solved = done(st, 'orrery'), v = (st.pz && st.pz.v) || [];
+      let s = R(0, 0, W, H, 'url(#gWallObs)') + R(0, 0, W, H, '#000', 'filter="url(#fGrain)"') + R(0, 470, W, 170, 'url(#gWood)', 'filter="url(#fWood)"') + R(0, 470, W, 4, '#fff', 'opacity=".12"');
+      // the pillar, the arms and their planets, the sun on top
+      s += R(174, 230, 12, 150, 'url(#gGold)') + obsArms(st, 180, 300, 1.8) + obsSun(st, 180, 236, 28, 46);
+      // the base: a wide brass drum, its four planet buttons along the front
+      s += shadow(180, 474, 170, 12, .7) + R(20, 380, 320, 92, 'url(#gBrassBody)', 'rx="16"') + R(20, 380, 320, 92, '#000', 'rx="16" filter="url(#fGrain)" opacity=".5"') + R(20, 380, 320, 6, '#fff', 'rx="3" opacity=".2"');
+      s += progress(pz.answer.length, solved ? pz.answer.length : v.length, solved, 180, 520);
+      const rr = { red: 11, ringed: 10, blue: 12, striped: 15 };
+      pz.keys.forEach((k, i) => { const x = 66 + i * 76, y = 426, d = solved || v.includes(k) ? 4 : 0;
+        s += '<g data-pz="' + k + '" class="pzk" role="button" aria-label="The ' + k + ' planet">' + C(x, y, 32, 'url(#gBrassRim)') + C(x, y + d, 25, '#120e14') + (d ? C(x, y, 28, 'none', 'stroke="#000" stroke-opacity=".5" stroke-width="5"') : '')
+          + obsPlanet(k, x, y + d, rr[k]) + C(x, y, 34, 'transparent') + '</g>'; });
+      return s + glow(-40, 120, 420, 'Warm', .5) + vignette(.9);
+    },
+    door(st) {
+      const out = done(st, 'out');
+      let s = obsRoom();
+      // a thick coat on a peg
+      s += C(62, 142, 4, 'url(#gGold)') + shadow(66, 282, 34, 5, .4) + P('M46 150c-10 6-22 40-24 128h80c-2-88-14-122-24-128c-6 4-26 4-32 0z', 'url(#gCoat)', 'filter="url(#fCloth)"') + P('M62 150v128', 'none', 'stroke="#000" stroke-opacity=".35" stroke-width="2"') + [190, 220, 250].map(y => C(66, y, 2.2, '#2a2420')).join('');
+      // the shelf by the door, and the tin of spare parts on it: a wooden handle stands up out of it
+      s += R(16, 362, 92, 8, 'url(#gWoodLt)') + R(16, 369, 92, 3, '#0007') + P('M24 372l6 14M100 372l-6 14', 'none', 'stroke="#2a180c" stroke-width="3"');
+      if (!done(st, 'grip')) s += item('grip', 64, 312, 1.05, -55);
+      s += shadow(62, 362, 30, 3) + R(36, 326, 52, 36, 'url(#gSteel)', 'rx="3"') + R(36, 326, 52, 5, '#5a626c', 'rx="2"') + R(36, 340, 52, 9, '#2a5a7a') + T(62, 344.5, 6, '#e8e0c8', 'PARTS', 'letter-spacing="1"');
+      // the doorway; the door itself, with a round window and the brass sun round its keyhole
+      s += R(108, 116, 144, 388, '#1a1008');
+      if (out) s += obsOutside();
+      else s += '<g>' + R(116, 124, 128, 380, 'url(#gWood)', 'filter="url(#fWoodV)"') + C(180, 182, 28, '#1a1008') + C(180, 182, 24, 'url(#gNight)') + (st.leaf ? '' : C(172, 176, 1.2, '#fff') + C(190, 190, .9, '#fff')) + C(180, 182, 24, 'url(#gGlass)') + C(180, 182, 26, 'none', 'stroke="url(#gGold)" stroke-width="3"')
+        + R(132, 236, 96, 60, 'none', 'stroke="#1a0c04" stroke-opacity=".5" stroke-width="2"') + R(132, 396, 96, 92, 'none', 'stroke="#1a0c04" stroke-opacity=".5" stroke-width="2"') + obsLock() + '</g>';
+      // the cabinet, and the orrery on it
+      s += shadow(300, 502, 52, 6) + R(254, 374, 92, 126, 'url(#gWood)', 'filter="url(#fWoodV)"') + R(250, 368, 100, 8, 'url(#gWoodLt)') + R(264, 392, 72, 92, 'none', 'stroke="#000" stroke-opacity=".35" stroke-width="2"');
+      s += shadow(300, 368, 44, 4) + R(262, 340, 76, 26, 'url(#gBrassBody)', 'rx="5"') + R(297, 282, 6, 60, 'url(#gGold)') + obsArms(st, 300, 304, .68) + obsSun(st, 300, 280, 12, 22)
+        + lockOf(st, 'orrery').pz.keys.map((k, i) => C(273 + i * 18, 353, 5, done(st, 'orrery') ? '#8a6a2a' : 'url(#gBrassRim)')).join('');
+      return s + obsLight(-30, 220) + vignette();
+    },
+  };
+
+  const ALL = { inn, moonbox: box, lampshop: shop, train, compass: chest, theatre, attic, hive, post, clocks, starbox, lighthouse, observatory };
   // the picture of a view; a missing view draws a plain dark wall, so a typo never breaks the screen
   function view(L, id, st) {
     const fn = ALL[L.id] && ALL[L.id][id];
@@ -1812,6 +1992,7 @@ const Scenes = (() => {
   const EXIT = { inn: [122, 116, 126, 354, 'swing', 64], lampshop: [SHOP_DOOR.x, SHOP_DOOR.y, SHOP_DOOR.w, SHOP_DOOR.h, 'swing', 62], train: [94, 126, 172, 340, 'slide', 122],
     theatre: [112, 132, 136, 338, 'swing', -74], attic: [112, 500, 136, 42, 'lift', 70], post: [116, 128, 128, 372, 'swing', 62], clocks: [116, 124, 128, 380, 'swing', 64],
     lighthouse: [122, 134, 124, 360, 'swing', 66, 62],
+    observatory: [116, 124, 128, 380, 'swing', 64],
     // the hive's little door is the dark panel the honey plate slid off, up to the plate's end still showing
     hive: [130, 270, 88, 100, 'swing', 66] };
   function exitDoor(L) {
@@ -1820,7 +2001,7 @@ const Scenes = (() => {
     return [h[0] - 14, h[1] - 12, h[2] + 28, h[3] + 24, 'swing', 66];
   }
   // the key turned in the shut lock, the moment before the way opens (where the open drawings put it on the leaf)
-  const KEYAT = { inn: [226, 335], lampshop: [187.5, 350], train: [239.5, 318], post: [223.5, 328], clocks: [179.5, 358] };
+  const KEYAT = { inn: [226, 335], lampshop: [187.5, 350], train: [239.5, 318], post: [223.5, 328], clocks: [179.5, 358], observatory: [180, 348] };
   // a thing hooked on rather than turned in a lock: where it hangs, and its scale (the attic's ring, on the hatch's staple)
   const HOOKAT = { attic: [180, 531, .5] };
   // where the thing that lets you out comes to rest, in the view's units, when it is not a key at its spot: [x, y, size]

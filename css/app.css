@@ -317,6 +317,9 @@ body:has(#cel:not([hidden])) .chips{visibility:hidden}
 #cel.in #celSub{animation:celUp .5s .6s both}
 #cel.in .hint{animation:celUp .5s 1.1s both}
 #cel.pulse #celTime{animation:celPulse .5s ease-out}
+/* the observatory: a shooting star crosses the telescope's view once (reduced motion: the rule above makes it never show) */
+.shoot{opacity:0;animation:shoot 1.2s ease-out .9s 1 both}
+@keyframes shoot{0%{opacity:0;transform:translate(-90px,34px)}25%{opacity:1}100%{opacity:0;transform:translate(70px,-26px)}}
 @keyframes celIn{from{opacity:0}}
 @keyframes celRays{to{transform:rotate(360deg)}}
 @keyframes celArt{from{opacity:0;transform:translateY(-40px) scale(.4) rotate(-14deg)}}

@@ -828,6 +828,75 @@ const LevelData = [
         hints: ['The bolts are open.', 'The stair door.', 'Tap the stair door and climb out.'] },
     ],
   },
+  // ================================================================== ROOMS 5
+  {
+    id: 'observatory', type: 'rooms', n: 5, name: 'The Observatory',
+    intro: 'Locked in an old observatory. The dome is shut tight',
+    walls: ['scope', 'desk', 'door'],
+    views: {
+      scope: { name: 'The telescope' }, desk: { name: 'The desk' }, door: { name: 'The door' },
+      chart: { up: 'desk', name: 'The star chart' }, case: { up: 'desk', name: 'The instrument case' },
+      eyepiece: { up: 'scope', name: 'Through the telescope' }, orrery: { up: 'door', name: 'The orrery' },
+    },
+    start: { items: [] },
+    // the star chart: how many stars each figure has, in the order the case's wheels show the figures (crescent, cup, crown)
+    stars: [5, 4, 7],
+    // through the telescope, left to right
+    planets: ['red', 'ringed', 'blue', 'striped'],
+    items: {
+      arm: { name: 'Crank arm' }, grip: { name: 'Wooden handle' }, crank: { name: 'Crank' }, knob: { name: 'Focus knob' }, sunKey: { name: 'Sun key' },
+    },
+    spots: [
+      // the telescope, under the dome
+      { id: 'wheel', view: 'scope', hit: [20, 246, 96, 96], sayAfter: { dome: 'The dome wheel, its crank still in it. The slit is open' } },
+      { id: 'scope', view: 'scope', hit: [166, 222, 126, 164], go: 'eyepiece', goAfter: 'focus', sayAfter: { dome: 'The telescope points at the open slit. Its focus knob is missing' } },
+      { id: 'stool', view: 'scope', hit: [40, 420, 92, 90], say: 'An observer\u2019s stool, worn smooth' },
+      { id: 'logbook', view: 'scope', hit: [236, 430, 104, 70], say: 'A logbook: CLOUDY. CLOUDY. CLEAR AT LAST' },
+      // the desk
+      { id: 'chartSpot', view: 'desk', hit: [34, 114, 172, 200], go: 'chart', goAfter: 'lampUp', say: 'A star chart, in the shadow. Too dark to make out' },
+      { id: 'caseSpot', view: 'desk', hit: [224, 272, 112, 74], go: 'case' },
+      { id: 'armSpot', view: 'desk', hit: [56, 384, 128, 50], glint: [118, 406] },
+      { id: 'lampD', view: 'desk', hit: [238, 150, 90, 110], sayAfter: { lampUp: 'The desk lamp, turned up bright' } },
+      // the star chart, close
+      { id: 'figures', view: 'chart', hit: [30, 150, 300, 340], say: 'Three figures in stars: a cup, a crown, a crescent' },
+      // the instrument case, close
+      { id: 'knobSpot', view: 'case', hit: [130, 176, 100, 70], showAfter: 'case', glint: [180, 210] },
+      // the door
+      { id: 'coat', view: 'door', hit: [20, 140, 84, 140], say: 'A thick coat for cold nights on the hill' },
+      { id: 'gripSpot', view: 'door', hit: [20, 300, 84, 62], glint: [62, 326] },
+      { id: 'keyhole', view: 'door', hit: [156, 318, 48, 60] },
+      { id: 'orrerySpot', view: 'door', hit: [250, 240, 100, 130], go: 'orrery' },
+      // the orrery, close
+      { id: 'sunSpot', view: 'orrery', hit: [140, 150, 80, 80], showAfter: 'orrery', glint: [180, 190] },
+    ],
+    steps: [
+      { id: 'arm', kind: 'take', spot: 'armSpot', item: 'arm', say: 'A bent brass arm with a square end',
+        hints: ['Something on the desk has a square end.', 'In the gap of the desk drawer.', 'Take the brass arm from the desk drawer.'] },
+      { id: 'grip', kind: 'take', spot: 'gripSpot', item: 'grip', say: 'A wooden handle, threaded at one end',
+        hints: ['A handle is waiting for something to turn.', 'The tin on the shelf by the door.', 'Take the wooden handle from the tin by the door.'] },
+      { id: 'crank', kind: 'combine', items: ['arm', 'grip'], make: 'crank', say: 'The handle screws onto the arm: a crank',
+        hints: ['Two of the things you carry fit together.', 'The brass arm and the wooden handle.', 'Tap the brass arm, then the wooden handle.'] },
+      { id: 'dome', kind: 'use', act: 'turn', spot: 'wheel', item: 'crank', say: 'The dome rumbles round. The slit opens on the night sky', locked: 'A big wheel for the dome. Its square socket has no handle',
+        hints: ['The dome is shut. Something on the wall opens it.', 'The wheel by the telescope.', 'Hold the crank and tap the dome wheel.'] },
+      { id: 'lampUp', kind: 'open', spot: 'lampD', say: 'You turn the lamp up. The star chart is bright now',
+        hints: ['It is hard to see much at the desk.', 'The green desk lamp.', 'Tap the desk lamp to turn it up.'] },
+      { id: 'case', kind: 'solve', view: 'case', needs: ['lampUp'], say: 'The case clicks open',
+        pz: { type: 'dial', syms: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], start: [0, 0, 0], answer: [5, 4, 7] },
+        hints: ['The case has a figure over each wheel.', 'The same three figures are on the star chart.', 'Count the stars: crescent 5, cup 4, crown 7. Set 547.'] },
+      { id: 'knob', kind: 'take', spot: 'knobSpot', item: 'knob', needs: ['case'], say: 'A knurled brass knob',
+        hints: ['The case is open.', 'Inside the instrument case.', 'Take the brass knob.'] },
+      { id: 'focus', kind: 'use', act: 'turn', spot: 'scope', item: 'knob', needs: ['dome'], show: 'eyepiece', say: 'Sharp at last: four planets in a row',
+        locked: 'The telescope points at the shut dome. Its focus knob is missing',
+        hints: ['The telescope cannot see a thing yet.', 'The telescope, once the dome is open.', 'Hold the focus knob and tap the telescope.'] },
+      { id: 'orrery', kind: 'solve', view: 'orrery', needs: ['focus'], say: 'The arms swing round. The brass sun springs up',
+        pz: { type: 'order', keys: ['ringed', 'striped', 'red', 'blue'], answer: ['red', 'ringed', 'blue', 'striped'] },
+        hints: ['The orrery\u2019s four planets want pressing in order.', 'The order you saw through the telescope.', 'Red, ringed, blue, then striped.'] },
+      { id: 'sunKey', kind: 'take', spot: 'sunSpot', item: 'sunKey', needs: ['orrery'], say: 'The sun lifts off. It is a key',
+        hints: ['The orrery\u2019s sun has sprung up.', 'On top of the orrery.', 'Take the brass sun.'] },
+      { id: 'out', kind: 'use', spot: 'keyhole', item: 'sunKey', escape: true, locked: 'Locked. A keyhole with rays round it, like a little sun',
+        hints: ['The sun is a key.', 'The keyhole in the door.', 'Hold the sun key and tap the keyhole.'] },
+    ],
+  },
 ];
 if (typeof module !== 'undefined') module.exports = LevelData;
 globalThis.LevelData = LevelData;

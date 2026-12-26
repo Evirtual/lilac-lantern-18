@@ -20,7 +20,7 @@ Your saved game is put back when the run ends. Serve the folder (<code>npm run s
 <iframe id="stage" title="app under test"></iframe>
 <script>
 const KEY = 'lilacLantern18';
-const LEVEL_IDS = ['inn', 'moonbox', 'lampshop', 'train', 'compass', 'theatre', 'attic', 'hive', 'post', 'clocks', 'starbox', 'lighthouse'];   // every built level; the engine tests check this list is complete
+const LEVEL_IDS = ['inn', 'moonbox', 'lampshop', 'train', 'compass', 'theatre', 'attic', 'hive', 'post', 'clocks', 'starbox', 'lighthouse', 'observatory'];   // every built level; the engine tests check this list is complete
 const backup = localStorage.getItem(KEY);
 const restore = () => backup == null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, backup);
 addEventListener('pagehide', restore);   // leaving mid-run must not leave a test game behind
@@ -725,7 +725,8 @@ function checkCard(sel, label) {
     S().runs.train = { ...E().freshRun(E().level('train')), done: { a: 1, b: 1 } };
     await menu('play');
     ok($('levelPart').hidden && !$('nextPart').hidden, 'outside a level: progress and Up next');
-    eq(tileText('playTiles').join(' | '), '1/4 Rooms | 1/4 Puzzle boxes | 0/4 Lights out', 'escaped so far, kind by kind');
+    const built = t => E().levelsOf(t).length;   // out of the levels built of each kind, however many that is
+    eq(tileText('playTiles').join(' | '), `1/${built('rooms')} Rooms | 1/${built('boxes')} Puzzle boxes | 0/${built('dark')} Lights out`, 'escaped so far, kind by kind');
     eq(txt('goOn'), 'Continue The Night Train', 'Continue names the level that has been started');
     const rows = qa('#nextRows .srow').map(r => [...r.children].map(c => c.textContent).join(' / '));
     eq(rows.join(' | '), 'Rooms / 2. The Night Train / 2 of 14 steps | Puzzle boxes / 2. The Compass Box / New | Lights out / 1. The Lamp Shop / New', 'the next level of each kind and how far it got');

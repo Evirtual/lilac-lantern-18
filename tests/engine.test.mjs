@@ -447,3 +447,19 @@ test('a clue that needs a tool is not in the picture before the tool is used: ot
   same('compass', 'right', 'rim', ['9', '9', '9'], 'peepIn');
   same('starbox', 'back', 'sky', E.level('starbox').sky.map(v => !v), 'sky');
 });
+
+test('the observatory: the stars on the chart set the case, the planets in the telescope set the orrery', () => {
+  const L = E.level('observatory'), cs = E.step(L, 'case').pz, or = E.step(L, 'orrery').pz, fresh = E.freshRun(L);
+  assert.deepEqual(cs.answer.map(i => +cs.syms[i]), L.stars, 'the case opens at the star counts (crescent, cup, crown)');
+  // the chart draws each figure with that many stars: cup, crown, then crescent, each before its name
+  const chart = Scenes.view(L, 'chart', { run: fresh, pz: null }), counts = chart.split(/THE CUP|THE CROWN|THE CRESCENT/).slice(0, 3).map(p => (p.match(/class="star"/g) || []).length);
+  assert.deepEqual(counts, [L.stars[1], L.stars[2], L.stars[0]], 'the chart has 4 stars in the cup, 7 in the crown, 5 in the crescent');
+  assert.deepEqual(or.answer, L.planets, 'the orrery opens in the order the telescope shows the planets');
+  assert.notDeepEqual(or.keys, or.answer, 'its buttons are not already in that order');
+  const r = E.freshRun(L); for (const id of E.plan(L).slice(0, E.plan(L).indexOf('focus') + 1)) E.apply(L, r, E.step(L, id));
+  assert.notEqual(Scenes.view(L, 'eyepiece', { run: r, pz: null }), Scenes.view({ ...L, planets: [...L.planets].reverse() }, 'eyepiece', { run: r, pz: null }), 'the telescope shows the planets in their order');
+  // the chart on the wall can't be read until the desk lamp is turned up, and the chart is out of reach till then
+  assert.ok(!Scenes.view(L, 'desk', { run: fresh, pz: null }).includes('class="star"') && !E.reachable(L, fresh, 'chart'), 'in the shadow, no stars to count');
+  const lit = E.freshRun(L); E.apply(L, lit, E.step(L, 'lampUp'));
+  assert.ok(Scenes.view(L, 'desk', { run: lit, pz: null }).includes('class="star"') && E.reachable(L, lit, 'chart'), 'with the lamp up, the chart shows');
+});
